@@ -20,6 +20,12 @@
 import mpmath as mp
 from mpmath import iv
 
+
+def _check(cond, msg=""):
+    if not cond:
+        raise SystemExit(f"VERIFICATION FAILED: {msg}" if msg else "VERIFICATION FAILED")
+
+
 iv.dps = 50
 mp.mp.dps = 50
 PI = iv.pi
@@ -35,9 +41,9 @@ print("=========================================================================
 kap_max_all = C2 / 2   # 0.45 (q = 1, c >= 2)
 kap_max_q2  = C2 / 4   # 0.225 (q >= 2, c >= 2)
 alpha_all = iv.mpf('0.07169')
-assert float((iv.sin(alpha_all) - kap_max_all / (2 * PI)).a) > 0
+_check(float((iv.sin(alpha_all) - kap_max_all / (2 * PI)).a) > 0)
 alpha_q2 = iv.mpf('0.03583')
-assert float((iv.sin(alpha_q2) - kap_max_q2 / (2 * PI)).a) > 0
+_check(float((iv.sin(alpha_q2) - kap_max_q2 / (2 * PI)).a) > 0)
 
 S_all = iv.sin(alpha_all) / alpha_all
 S_q2  = iv.sin(alpha_q2) / alpha_q2
@@ -62,16 +68,16 @@ def certify_W_max(alpha_b, W_try):
     y_sh = iv.mpf('0.80')
     ay2 = a_u * (y_sh ** 2)
     # Explicit strip pole-free check on |Im z| <= y_sh:
-    assert float((W_try * iv.exp(ay2 - (PI ** 2) / (4 * ay2))).b) < 0.1
+    _check(float((W_try * iv.exp(ay2 - (PI ** 2) / (4 * ay2))).b) < 0.1)
     r_far = W_try * iv.exp(ay2 - (PI ** 2) / (9 * ay2))
-    assert float(r_far.b) < 0.5
+    _check(float(r_far.b) < 0.5)
     d_min = iv.mpf(min((iv.sqrt(3) / 2).a, (1 - r_far).a))
     e_p = iv.exp(-4 * PI * y_sh)
     j_err = (W_try * iv.exp(ay2) / d_min) * iv.sqrt(PI / a_u) * (2 * e_p / (1 - e_p))
     x_tr = PI / (2 * alpha_b)
     t_err = 2 * iv.exp(-a_u * (x_tr ** 2)) / (1 - iv.exp(-a_u * x_tr))
     S_lo = I_m - j_err - t_err
-    assert float(S_lo.a) > 1.0, f"W_try={W_try} failed: S_lo={float(S_lo.a)}"
+    _check((float(S_lo.a) > 1.0), (f"W_try={W_try} failed: S_lo={float(S_lo.a)}"))
     return S_lo, gam_u
 
 W_max_all = iv.mpf('0.836')
@@ -82,7 +88,7 @@ H_per_g = 1 / (1 + W_max_all)
 print(f"[Step 2] ALL q>=1: W_0 < {float(W_max_all.b):.3f} (S_lo >= {float(S_lo_all.a):.6f} > 1)")
 print(f"         q >= 2:   W_0 < {float(W_max_q2.b):.3f} (S_lo >= {float(S_lo_q2.a):.6f} > 1)")
 print(f"         1-line curvature bound: H_q >= {float(H_per_g.a):.5f} * g >= 0.5446!")
-assert float(H_per_g.a) > 0.544
+_check(float(H_per_g.a) > 0.544)
 
 # ------------------------------------------------------------------------------
 # STEP 3: 3-LINE POLYA-SZEGO POSITIVE-ROOT THEOREM (ALL H >= 0.544)
@@ -141,7 +147,7 @@ for k in range(N_H):
 rat_main_cert = min(min_rat_box, rat_ge5.a)
 print(f"[Step 3] Polya-Szego rat_main: H >= 5.0 => {float(rat_ge5.a):.5f}; H in [0.544, 5.0] => {float(min_rat_box):.5f}")
 print(f"         GLOBAL CERTIFIED rat_main(H) >= {float(rat_main_cert):.5f} for ALL H >= 0.544!")
-assert float(rat_main_cert) > 0.43
+_check(float(rat_main_cert) > 0.43)
 
 # ------------------------------------------------------------------------------
 # STEP 4: TIGHT NEGATIVE-BINOMIAL KL BOUND ON |R_{non-q}| (q >= 2, c*q*kap <= 0.90)
@@ -204,7 +210,7 @@ for l in range(0, 48):
     xa = iv.mpf(l) if l >= 1 else iv.mpf('1e-6')
     xb = iv.mpf(l + 1)
     eps_l = (l + 1) * K_drift / 4  # since q >= 2 => q^2 >= 4!
-    assert float(eps_l.b) < 0.13
+    _check(float(eps_l.b) < 0.13)
 
     # Exact A_r lower bound on block l: A_r >= 4 * gam_lo_q2 * pi^2 / ((l+1) * C2)
     A_r_min = 4 * gam_lo_q2 * (PI ** 2) / (xb * C2)
@@ -224,7 +230,7 @@ for l in range(0, 48):
     pref_L0 = iv.mpf('2.0') if l == 0 else (iv.mpf(2 * l + 2) / (2 * l + 1))
     pref_L_far = iv.mpf('2.0') if l == 0 else (iv.mpf(2 * l + 2) / (2 * l + 1))
     # Explicit certified far-left / t=0 bound: A_r*(l+1)^2 >= 43.3 => <= 2*exp(-A_r_min*(l+1)^2) < 1e-18!
-    assert float((A_r_min * ((iv.mpf(l + 1)) ** 2)).a) > 40.0
+    _check(float((A_r_min * ((iv.mpf(l + 1)) ** 2)).a) > 40.0)
     tail_L = 2 * iv.exp(-A_r_min) / (1 - iv.exp(-3 * A_r_min)) + 2 * iv.exp(-A_r_min * (iv.mpf(l + 1) ** 2))
     tail_R = iv.exp(-A_r_min / 2) / (1 - iv.exp(-A_r_min / 2))
 
@@ -269,7 +275,7 @@ for l in range(0, 48):
     t_L2 = 2 * (pref_L_far + tail_L) * phi_side(M_L_exact, 2)
     t_R2 = 2 * (iv.mpf('1.0') + tail_R) * phi_side(M_R, 2)
     # k >= 3 (weight 2 each):
-    assert float((2 * M_R * 9 / xb).a) >= float(C2.b)
+    _check(float((2 * M_R * 9 / xb).a) >= float(C2.b))
     t_L3 = 2 * (pref_L_far + tail_L) * (1 / iv.sqrt(C2)) * max_f_on_interval(W_q, M_L_exact * 9 / C2, xa, xb) / (1 - iv.exp(-7 * M_L_exact / (xb * C2)))
     t_R3 = 2 * (iv.mpf('1.0') + tail_R) * (1 / iv.sqrt(C2)) * max_f_on_interval(W_q, M_R * 9 / C2, xa, xb) / (1 - iv.exp(-7 * M_R / (xb * C2)))
 
@@ -350,7 +356,7 @@ def cert_E_phase_case(alpha_b, S_b, W_b, n_min_b, j_over_c_min, inv_gq4_max, inv
         Li_dsc = polylog_iv(iv.mpf(p - 1), W_b) if p >= 2 else W_b / (1 - W_b)
         return inv_g2q4_max * (C2 ** 4) * Li_dsc * M_vals[p] / (ag ** p)
     Delta_max = (K_B1 ** 2) * pt_mom_b(1) + 2 * K_B1 * K_B3 * pt_mom_b(2) + (K_B3 ** 2) * pt_mom_b(3)
-    assert float(Delta_max.b) < 0.05
+    _check(float(Delta_max.b) < 0.05)
     log_fac = 1 / (1 - Delta_max)
     Ep_main = iv.mpf('0.5') * (
         (K_B1 ** 2) * mom_b(1) + 2 * K_B1 * K_B3 * mom_b(2) + (K_B3 ** 2) * mom_b(3)
@@ -389,10 +395,10 @@ K_2C = (C1_2C / (2 * (PI ** 4) * (S_all ** 4))) ** (iv.mpf(1) / 3)
 xcot_2C = (alpha_all / 2) * iv.cos(alpha_all / 2) / iv.sin(alpha_all / 2)
 c_se_2C = 2 * xcot_2C / K_2C
 c_se_2C_eff = c_se_2C * ((n_min - 1) / n_min)
-assert float(((6 / c_se_2C_eff) ** 3).b) < float(n_min.a)
+_check(float(((6 / c_se_2C_eff) ** 3).b) < float(n_min.a))
 RzRy_se_2C = iv.exp(-c_se_2C * (n_min ** (iv.mpf(1) / 3)))
 E_cubic_2C = 20 * (n_min ** 2) * (RzRy_se_2C ** ((n_min - 1) / n_min)) / ((-iv.log(W_max_all)) * W_max_all)
-assert float(E_cubic_2C.b) < 1e-40
+_check(float(E_cubic_2C.b) < 1e-40)
 
 err_q1 = iv.exp(E_phase_q1 + E_cubic_2C) - 1
 err_q2 = iv.exp(R_nonq_bound + E_phase_q2 + E_cubic_2C) - 1
@@ -406,5 +412,5 @@ print(f"  rat_main (3-line Polya-Szego, H_q >= 0.544) >= {float(rat_main_cert):.
 print(f"  Case q = 1 (R_nonq = 0):  E_phase <= {float(E_phase_q1.b):.6f} => exp(E)-1 <= {float(err_q1.b):.6f} => MARGIN >= {float(margin_q1.a):+.6f}!!")
 print(f"  Case q >= 2: |R_nonq| <= {float(R_nonq_bound.b):.6f}, E_phase <= {float(E_phase_q2.b):.6f} => exp(E)-1 <= {float(err_q2.b):.6f} => MARGIN >= {float(margin_q2.a):+.6f}!!")
 print("==========================================================================")
-assert float(margin_q1.a) > 0.25
-assert float(margin_q2.a) > 0.10
+_check(float(margin_q1.a) > 0.25)
+_check(float(margin_q2.a) > 0.10)

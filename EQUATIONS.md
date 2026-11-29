@@ -18,7 +18,7 @@ $$P_n(e_1, e_2, e_3) = \sum_{\substack{k_1 \ge k_2 \ge k_3 \ge 0 \\ k_1 + k_2 + 
 **Univariate $c$-slice polynomial** ($n = 2m$ even, $D_c := \lfloor (2m - 3c)/2 \rfloor$):
 $$P_{2m}(e_1, e_2, e_3) = \sum_{c=0}^{\lfloor 2m/3 \rfloor} e_1^{2m-3c}\, Q_c^{(2m)}\!\Bigl(1, \frac{e_2}{e_1^2}\Bigr)\, e_3^c, \qquad Q_c^{(2m)}(1, u) := \sum_{b=0}^{D_c} c_{2m-3c-2b,\, b,\, c}^{(2m)}\, u^b.$$
 
-**Universal Sign Law (The Jadav Sign-Law & Real-Rootedness Theorem — ALL even $n = 2m \ge 2$):**
+**Universal Sign Law (Universal Sign Law and Slice Real-Rootedness Theorem — ALL even $n = 2m \ge 2$):**
 $$\operatorname{sign}\!\bigl(c_{a,b,c}^{(2m)}\bigr) = (-1)^{b(c+1)+c} = (-1)^{b(a+1)+c} = (-1)^{k_1 k_2 + k_1 k_3 + k_2 k_3} = \begin{cases} (-1)^b & \text{if } c \text{ is even,} \\ -1 & \text{if } c \text{ is odd.} \end{cases}$$
 
 **Resultant, Wendt $y$-circulant determinant, GRS discriminant & Newton power sums** ([`SOURCES_AND_STATE.md`](bardakov-kozlovskaya/SOURCES_AND_STATE.md), [`verify/engine.py`](bardakov-kozlovskaya/verify/engine.py)):

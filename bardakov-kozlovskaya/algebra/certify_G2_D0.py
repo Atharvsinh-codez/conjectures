@@ -31,6 +31,12 @@ import time
 import mpmath as mp
 from mpmath import iv
 
+
+def _check(cond, msg=""):
+    if not cond:
+        raise SystemExit(f"VERIFICATION FAILED: {msg}" if msg else "VERIFICATION FAILED")
+
+
 t_start = time.time()
 mp.mp.dps = 50
 iv.dps = 50
@@ -91,7 +97,7 @@ N0 = iv.mpf(132)
 Q_cut = iv.mpf('0.20')
 
 alp1_max = iv.mpf('0.13032') * PI
-assert iv.sin(alp1_max).a > (kap_max / (TWO * PI)).b
+_check(iv.sin(alp1_max).a > (kap_max / (TWO * PI)).b)
 thc_max = alp1_max / TWO
 sinc_thc = iv.sin(thc_max) / thc_max
 sinc_thc2 = iv.sin(thc_max / TWO) / (thc_max / TWO)
@@ -106,7 +112,7 @@ slope_in_max = iv_ub(ONE / (ONE - u_Q0_max))
 # Universal Q(x) >= 8*cos(thc)*sin(pi*rho + thc/2)*sin(pi*rho - thc/2) (since psi_j >= thc, alp1 >= 2*thc):
 Q_dead_min = iv.mpf(8) * iv.cos(thc_max) * iv.sin(iv.mpf('0.10') * PI + HALF * thc_max) * iv.sin(iv.mpf('0.10') * PI - HALF * thc_max)
 dead_log_min = (N0 / TWO) * iv.log(ONE + Q_dead_min)
-assert Q_dead_min.a > mp.mpf('0.264') and dead_log_min.a > mp.mpf('15.48')
+_check(Q_dead_min.a > mp.mpf('0.264') and dead_log_min.a > mp.mpf('15.48'))
 tail_sum_Q20 = iv_ub(N0 * ((ONE + Q_cut) ** (-N0 / TWO)))
 # For ALL Regime 2, Q(x) < 0.20 implies x < 0.10*n!
 c_out_lo = iv_lb((iv.log(ONE + Q_cut) / Q_cut) * (iv.sin(iv.mpf('0.10') * PI + HALF * thc_max) / (iv.mpf('0.10') * PI + HALF * thc_max))
@@ -120,7 +126,7 @@ C_psi = iv_ub(A_in / iv.mpf(12))
 # Sharper constants for q >= 2 (kap <= K_G2/4 = 0.50):
 kap_q2_max = K_G2 / iv.mpf(4)
 alp1_q2 = iv.mpf('0.02537') * PI
-assert iv.sin(alp1_q2).a > (kap_q2_max / (TWO * PI)).b
+_check(iv.sin(alp1_q2).a > (kap_q2_max / (TWO * PI)).b)
 thc_q2 = alp1_q2 / TWO
 sinc_thc_q2 = iv.sin(thc_q2) / thc_q2
 sinc_thc2_q2 = iv.sin(thc_q2 / TWO) / (thc_q2 / TWO)
@@ -133,7 +139,7 @@ slope_in_q2 = iv_ub(ONE / (ONE - u_Q0_q2))
 # FIX #74 item 4: Explicit iv certification of Q(0.060*n) > Q_cut = 0.20 for ALL q >= 2!
 rho_q2 = iv.mpf('0.060')
 Q_min_q2 = iv.mpf(8) * iv.cos(thc_q2) * iv.sin(rho_q2 * PI + HALF * thc_q2) * iv.sin(rho_q2 * PI - HALF * thc_q2)
-assert Q_min_q2.a > Q_cut.b, f"Q_min_q2 = {fmt_lo(Q_min_q2)} <= 0.20!"
+_check((Q_min_q2.a > Q_cut.b), (f"Q_min_q2 = {fmt_lo(Q_min_q2)} <= 0.20!"))
 xp_q2 = rho_q2 * PI + HALF * thc_q2
 xm_q2 = rho_q2 * PI - HALF * thc_q2
 c_out_lo_q2 = iv_lb((iv.log(ONE + Q_cut) / Q_cut) * (iv.sin(xp_q2) / xp_q2) * (iv.sin(xm_q2) / xm_q2))
@@ -149,7 +155,7 @@ C_u2_q2 = iv_ub(ONE / (sinc_thc2_q2 * (cos_alp1_q2 ** 2)))
 # Sharper constants for q = 1 in Box G2 (c = d | j, j >= c+1 => j >= 2*c, kap <= K_G2_q1 = 2.5):
 alp1_q1 = iv.mpf('0.065') * PI
 thc_q1 = alp1_q1 / iv.mpf(3)
-assert iv.sin(alp1_q1).a > (K_G2_q1 / (iv.mpf(4) * PI * iv.cos(thc_q1))).b
+_check(iv.sin(alp1_q1).a > (K_G2_q1 / (iv.mpf(4) * PI * iv.cos(thc_q1))).b)
 sinc_thc_q1 = iv.sin(thc_q1) / thc_q1
 sinc_thc2_q1 = iv.sin(thc_q1 / TWO) / (thc_q1 / TWO)
 cos_alp1_q1 = iv.cos(alp1_q1)
@@ -162,7 +168,7 @@ slope_in_q1 = iv_ub(ONE / (ONE - u_Q0_q1))
 rho_q1 = iv.mpf('0.050')
 Q_min_q1 = (iv.mpf(4) * (iv.mpf(3) - iv.mpf(4) * (iv.sin(thc_q1) ** 2)) * (TWO * iv.cos(thc_q1))
             * iv.sin(rho_q1 * PI + HALF * thc_q1) * iv.sin(rho_q1 * PI - HALF * thc_q1))
-assert Q_min_q1.a > Q_cut.b, f"Q_min_q1 = {fmt_lo(Q_min_q1)} <= 0.20!"
+_check((Q_min_q1.a > Q_cut.b), (f"Q_min_q1 = {fmt_lo(Q_min_q1)} <= 0.20!"))
 xp_q1 = rho_q1 * PI + HALF * thc_q1
 xm_q1 = rho_q1 * PI - HALF * thc_q1
 c_out_lo_q1 = iv_lb((iv.log(ONE + Q_cut) / Q_cut) * (iv.sin(xp_q1) / xp_q1) * (iv.sin(xm_q1) / xm_q1))
@@ -267,7 +273,7 @@ for c_int in [2, 3, 4, 5, 6, 7, 8, 9, 10]:
             if M_disc(mid)[0].a > c_iv.b: b_s = iv_ub(mid)
             else: a_s = iv_lb(mid)
         L_hi = b_s
-        assert M_disc(L_lo)[1].b < c_iv.a and M_disc(L_hi)[0].a > c_iv.b
+        _check(M_disc(L_lo)[1].b < c_iv.a and M_disc(L_hi)[0].a > c_iv.b)
         min_L_2a = iv_min_lb(min_L_2a, L_lo); max_L_2a = iv_max_ub(max_L_2a, L_hi)
         lL_iv = iv.log(iv_box(L_lo, L_hi))
         H_lo = ZERO
@@ -281,7 +287,7 @@ for c_int in [2, 3, 4, 5, 6, 7, 8, 9, 10]:
             H_lo += wt * h_min_on_box(u_iv)
         c_min_H = iv_min_lb(c_min_H, H_lo); min_H_2a = iv_min_lb(min_H_2a, H_lo)
     print(f"  q=1, c=d={c_int}: CERTIFIED H_1+ >= {fmt_lo(c_min_H, 4)}", flush=True)
-assert min_H_2a.a > mp.mpf('0.65')
+_check(min_H_2a.a > mp.mpf('0.65'))
 
 # Exact 2nd-order Euler-Maclaurin discretization error functions (ZERO hardcoded numbers!):
 def compute_em_disc_iv(Ta, Tb, d_floor_int, q_min_int, kap_cap_iv, X_cap_iv, C_u2, cin_l, cin_h, cout_l, cout_h, lL_box):
@@ -369,7 +375,7 @@ def certify_cont_branch(label, d_floor, q_min_int, kap_cap_iv, X_cap_iv, C_u2, c
             if (Jl(mid) - disc_M_d).a > ONE.b: b_s = iv_ub(mid)
             else: a_s = iv_lb(mid)
         L_hi = b_s
-        assert iv.log(L_lo).a >= lL_prior.a and iv.log(L_hi).b <= lL_prior.b
+        _check(iv.log(L_lo).a >= lL_prior.a and iv.log(L_hi).b <= lL_prior.b)
         # Recompute tight disc_H_bin using THIS bin's EXACT [log L_lo, log L_hi]!
         _, disc_H_bin = compute_em_disc_iv(Ta, Tb, d_floor, q_min_int, kap_cap_iv, X_cap_iv, C_u2, cin_l, cin_h, cout_l, cout_h, iv.log(iv_box(L_lo, L_hi)))
         max_disc_H = iv_max_ub(max_disc_H, disc_H_bin)
@@ -419,7 +425,7 @@ def certify_cont_branch(label, d_floor, q_min_int, kap_cap_iv, X_cap_iv, C_u2, c
     T_end = T_edges[-1]
     X_tail_cap = iv_min_ub(X_cap_iv, iv.mpf(21) / T_end) if q_min_int == 1 else X_cap_iv
     kap_tail = iv_min_ub(kap_cap_iv, iv.mpf(21) / T_end) if q_min_int == 1 else kap_cap_iv
-    assert (TWO / X_tail_cap).a >= ONE.b  # Guarantees d/T = 2/X >= 1 on T >= T_end!
+    _check((TWO / X_tail_cap).a >= ONE.b)  # Guarantees d/T = 2/X >= 1 on T >= T_end!
     sfac_e = iv.sqrt(TWO / (cout_l * T_end))
     # Exact certified 50-digit iv FTC upper bound on T * int_0^{2*rho*n/c} |g'(u(t))| dt <= T * int h(u(t)) dt for ALL T >= T_end:
     #   - Outer t in [1, 2*rho*n/c] (Q < 0.20): -U'(x,0) >= (sinc(2*pi*rho_cut)/1.20)*(2*kap/c)*x => -u'(t) >= c_sl_out*T*t >= c_sl_out*T,
@@ -428,7 +434,7 @@ def certify_cont_branch(label, d_floor, q_min_int, kap_cap_iv, X_cap_iv, C_u2, c
     #     so T * int_{0.5}^1 h(u(t)) dt <= (2/sc_t) * int_{lL}^inf h(u) du <= 2 / sc_t!
     #   - Inner t in [0, 0.5]: u(t) >= lL_prior.a + (3/8)*cin_l*T, h(u) <= exp(-u),
     #     so T * int_0^{0.5} h(u(t)) dt <= 0.5 * T * exp(-lL_prior.a - 0.375*cin_l*T) (decreasing for T >= 14 since 0.375*cin_l > 1/14)!
-    assert (iv.mpf('0.375') * cin_l * T_end).a > ONE.b
+    _check((iv.mpf('0.375') * cin_l * T_end).a > ONE.b)
     c_sl_out = iv_lb((iv.sin(TWO * PI * rho_cut) / (TWO * PI * rho_cut)) / (ONE + Q_cut))
     T_Ig1_ub = iv_ub(ONE / c_sl_out + TWO / sc_t + HALF * T_end * iv.exp(-iv_lb(lL_prior) - iv.mpf('0.375') * cin_l * T_end))
     # Note T/d = (1/2)*X <= (1/2)*X_tail_cap <= 1.0!
@@ -475,7 +481,7 @@ def certify_cont_branch(label, d_floor, q_min_int, kap_cap_iv, X_cap_iv, C_u2, c
         if tail_lo_gap(mid) > mp.mpf('0.005'): al = iv_lb(mid)
         else: bl = iv_ub(mid)
     L_e_lo = al
-    assert tail_hi_gap(L_e_hi) > 0 and tail_lo_gap(L_e_lo) > 0
+    _check(tail_hi_gap(L_e_hi) > 0 and tail_lo_gap(L_e_lo) > 0)
 
     best_H_cont_end = iv.mpf(999)
     for iL in range(16):
@@ -509,14 +515,14 @@ H_2b, L_lo_2b, L_hi_2b, Le_lo_2b, Le_hi_2b, Hend_2b, discH_2b, bins_2b = certify
     "[2b] q=1, c>=11", 11, 1, kap_cap_2b, kap_cap_2b, C_u2_q1, c_in_lo_q1, c_in_hi_q1, c_out_lo_q1, c_out_hi_q1, slope_in_q1, sinc_thc_q1, rho_q1, T_edges_fine)
 H_2c, L_lo_2c, L_hi_2c, Le_lo_2c, Le_hi_2c, Hend_2c, discH_2c, bins_2c = certify_cont_branch(
     "[2c] q>=2, d>=2", 2, 2, kap_q2_max, K_G2, C_u2_q2, c_in_lo_q2, c_in_hi_q2, c_out_lo_q2, c_out_hi_q2, slope_in_q2, sinc_thc_q2, rho_q2, T_edges_fine)
-assert H_2b.a > mp.mpf('0.55') and H_2c.a > mp.mpf('0.55')
+_check(H_2b.a > mp.mpf('0.55') and H_2c.a > mp.mpf('0.55'))
 
 # Pre-widen ALL Lambda intervals by exp(+-eps_rad_shift) so Lemmas G2.3, G2.4, G2.5 hold LITERALLY at the
 # Pigeonhole-Annulus radius lam_tilde in [lam_*(1 - eps_rad/n), lam_*(1 + eps_rad/n)] (Lemma G2.7)!
 # Since q <= c <= n/3 and eps_rad = 1e-4: |log(Lam_tilde / Lam_*)| = q*|log(1 +- eps_rad/n)| <= 0.34*eps_rad!
 eps_rad = iv.mpf('1e-4')
 dl_rad = iv_ub(iv.mpf('0.35') * eps_rad)
-assert (-(N0 / iv.mpf(3)) * iv.log(ONE - eps_rad / N0)).b < dl_rad.a
+_check((-(N0 / iv.mpf(3)) * iv.log(ONE - eps_rad / N0)).b < dl_rad.a)
 rad_dn = iv_lb(iv.exp(-dl_rad)); rad_up = iv_ub(iv.exp(dl_rad))
 L_lo_2b = iv_lb(L_lo_2b * rad_dn); L_hi_2b = iv_ub(L_hi_2b * rad_up)
 L_lo_2c = iv_lb(L_lo_2c * rad_dn); L_hi_2c = iv_ub(L_hi_2c * rad_up)
@@ -616,7 +622,7 @@ def certify_E_phase_iv(q_min_int, d_min_int, rho_in, C_p, A_o, cin_l, cin_h, cou
     # Inner core t in [0, sqrt(0.20)]: v >= 0.40*cin_l*T, v_hi <= 0.50*cin_h*T!
     # Integrand <= sqrt(0.20) * T * q2k_t * (0.25*rho_in*cin_h*T / q^2)^2 * 4 * exp(-(0.40*cin_l*T + lL_lo)) / (1 - e^{-8.8})^2!
     # Check T^3 * exp(-0.40*cin_l*T) is STRICTLY DECREASING for ALL T >= 22 (d/dT log = 3/T - 0.40*cin_l < 0!):
-    assert (iv.mpf(3) / T_t - iv.mpf('0.40') * cin_l).b < 0
+    _check((iv.mpf(3) / T_t - iv.mpf('0.40') * cin_l).b < 0)
     s_in_core = (iv.sqrt(iv.mpf('0.20')) * T_t * q2k_t * ((iv.mpf('0.25') * rho_in * cin_h * T_t / q2_iv) ** 2)
                  * iv.mpf(4) * sh_i88 * iv.exp(-(iv.mpf('0.40') * cin_l * T_t + lL_lo)))
     # Also check peak on w >= 8.8: w^2 * exp(-cin_l*w) is strictly decreasing for w >= 2/cin_l (~2.1 < 8.8!), so max at w = 8.8:
@@ -703,7 +709,7 @@ def certify_E_phase_q1_small(cos2_min):
             v32 = c_out_lo_q1 * (ka / c_iv) * (iv.mpf(1024) - c_iv * c_iv / iv.mpf(4))
             step32 = c_out_lo_q1 * ka * iv.mpf(64) / c_iv
             e32 = iv.exp(-(v32 - lL_hi_b))
-            assert e32.b < mp.mpf('0.2')
+            _check(e32.b < mp.mpf('0.2'))
             tail32 = iv.mpf(4) * e32 / (((ONE - e32) ** 2) * (ONE - iv.exp(-step32)))
             tot += tail32
             mx = iv_max_ub(mx, tot)
@@ -715,7 +721,7 @@ q1_pk_sm, dm_pk_sm = certify_E_phase_q1_small(cos2_q1_pk)
 q1_pk_lg, dm_pk_lg = certify_E_phase_iv(1, 11, rho_psi_q1, C_psi_q1, A_out_q1, c_in_lo_q1, c_in_hi_q1, c_out_lo_q1, cos2_q1_pk, L_lo_2b, L_hi_2b)
 q1_amgm_sm, _ = certify_E_phase_q1_small(ONE)
 q1_amgm_lg, _ = certify_E_phase_iv(1, 11, rho_psi_q1, C_psi_q1, A_out_q1, c_in_lo_q1, c_in_hi_q1, c_out_lo_q1, ONE, L_lo_2b, L_hi_2b)
-assert dmax_q2.b < mp.mpf('0.50') and iv_max_ub(dm_pk_sm, dm_pk_lg).b < mp.mpf('0.50')
+_check(dmax_q2.b < mp.mpf('0.50') and iv_max_ub(dm_pk_sm, dm_pk_lg).b < mp.mpf('0.50'))
 eps_ph_q2_log = iv_ub(eps_ph_q2 / (ONE - dmax_q2))
 eps_ph_q1_pk_log = iv_ub(iv_max_ub(q1_pk_sm, q1_pk_lg) / (ONE - iv_max_ub(dm_pk_sm, dm_pk_lg)))
 S_amgm_q1 = iv_max_ub(q1_amgm_sm, q1_amgm_lg)
@@ -754,7 +760,7 @@ C_cub_q2 = iv_ub(ONE / (iv.mpf(6) * PI * (sinc_thc_q2 ** 2)))
 
 # Exact r_3/r_2 upper bound for q = 2 (gcd(p0,2)=1, p0>2 => p0>=3 => psi_j >= 1.5*thc => r_3/r_2 <= 2/(3*sinc(1.5*thc_q2)) < 0.668!):
 r3_r2_q2_exact = iv_ub(TWO / (iv.mpf(3) * (iv.sin(iv.mpf('1.5') * thc_q2) / (iv.mpf('1.5') * thc_q2))))
-assert r3_r2_q2_exact.b < mp.mpf('0.668')
+_check(r3_r2_q2_exact.b < mp.mpf('0.668'))
 
 def _cert_Ep_single_iv(A_iv, q_min_ray, r3_r2_ub):
     """
@@ -769,7 +775,7 @@ def _cert_Ep_single_iv(A_iv, q_min_ray, r3_r2_ub):
     a0 = c_out_lo_q2
     b0 = C_u2_q2
     alp1_ray = iv_ub(iv.mpf('0.1638') * kap_ray_cap * r3_r2_ub)
-    assert iv.sin(alp1_ray).a > ((kap_ray_cap / (TWO * PI)) * r3_r2_ub).b
+    _check(iv.sin(alp1_ray).a > ((kap_ray_cap / (TWO * PI)) * r3_r2_ub).b)
     thc_ray = HALF * alp1_ray
     C_ratio_ray = iv_ub(TWO * r3_r2_ub / (PI * (iv.sin(thc_ray) / thc_ray) * iv.cos(alp1_ray)))
     # Branch 3 (x_p >= 0.060*n => -U(x_p,0) >= 66*log(1.20) > 12.03), split on theta_y := C_ratio*(kap/c)*y_p >= 0.60 vs < 0.60:
@@ -780,7 +786,7 @@ def _cert_Ep_single_iv(A_iv, q_min_ray, r3_r2_ub):
     z_min_3b = iv_lb((-bz_3b + iv.sqrt(bz_3b * bz_3b + iv.mpf(4) * b0 * R0_3b)) / (TWO * b0))
     Ep_dead_3b = iv_lb(TWO * PI * iv.sqrt(TWO * q_iv / K_G2) * z_min_3b)
     Ep_dead = iv_min_lb(Ep_dead_3a, Ep_dead_3b)
-    assert Ep_dead.a > mp.mpf('11.5'), f"Ep_dead = {fmt_lo(Ep_dead)}"
+    _check((Ep_dead.a > mp.mpf('11.5')), (f"Ep_dead = {fmt_lo(Ep_dead)}"))
     min_Ep = Ep_dead
 
     # 1. All 30 T-bins on [0.425, 14.0]:
@@ -791,7 +797,7 @@ def _cert_Ep_single_iv(A_iv, q_min_ray, r3_r2_ub):
         Ep_in = PI * d_over_T_lo * A_iv / b0
         min_Ep = iv_min_lb(min_Ep, Ep_in)
         alp1_loc = iv_ub(iv.mpf('0.1638') * kap_hi * r3_r2_ub)
-        assert iv.sin(alp1_loc).a > ((kap_hi / (TWO * PI)) * r3_r2_ub).b
+        _check(iv.sin(alp1_loc).a > ((kap_hi / (TWO * PI)) * r3_r2_ub).b)
         thc_loc = HALF * alp1_loc
         C_ratio = iv_ub(TWO * r3_r2_ub / (PI * (iv.sin(thc_loc) / thc_loc) * iv.cos(alp1_loc)))
         y_cap = iv_lb(ONE / (C_ratio * kap_hi))  # exact point where 0.5*C_ratio*kap_hi*y = 0.50!
@@ -820,7 +826,7 @@ def _cert_Ep_single_iv(A_iv, q_min_ray, r3_r2_ub):
                 mid = HALF * (lo_y + hi_y)
                 if rhs_yh(mid).b < rhs_target.a: lo_y = iv_lb(mid)
                 else: hi_y = iv_ub(mid)
-        assert lo_y.a > 0, f"yh_lb == 0 at A={fmt_lo(A_iv)}, T={fmt_lo(Ta)}"
+        _check((lo_y.a > 0), (f"yh_lb == 0 at A={fmt_lo(A_iv)}, T={fmt_lo(Ta)}"))
         Ep_bin = iv_min_lb(Ep_cap, PI * d_min * lo_y)
         # Also compute sharper z = c/2 Taylor bound when A <= 4.0 and Ta >= 1.2 (exact analytic Taylor at z = c/2!):
         if A_iv.b <= mp.mpf('4.0') and Ta.a >= mp.mpf('1.2'):
@@ -863,13 +869,13 @@ def _cert_Ep_single_iv(A_iv, q_min_ray, r3_r2_ub):
     for _ in range(10):
         P_hi_t = ONE + TWO * (iv_max_ub(ZERO, lLe_hi) + qE_t) / T_e
         P_lo_t = ONE + TWO * (iv_min_lb(ZERO, lLe_lo) - qE_t) / T_e
-        assert P_lo_t.a > mp.mpf('0.50')
+        _check(P_lo_t.a > mp.mpf('0.50'))
         T_yh_hi = (A_iv + qE_t) / iv.sqrt(P_lo_t)
         T_xhm1_hi = (TWO * (iv_max_ub(iv_abs_ub(lLe_lo), iv_abs_ub(lLe_hi)) + qE_t) + (T_yh_hi ** 2) / T_e) / (ONE + iv.sqrt(P_lo_t))
         T_del_hi = iv.sqrt(T_xhm1_hi ** 2 + T_yh_hi ** 2)
         del_hat_t = T_del_hi / T_e
         W_t = HALF * C_Wc_q2 * kap_ray_cap * del_hat_t
-        assert W_t.b < mp.mpf('0.50')
+        _check(W_t.b < mp.mpf('0.50'))
         qE_new = iv_ub(C_psi_q2 * kap_ray_cap * T_del_hi
                        + HALF * C_b1_e * (T_del_hi ** 2) / T_e
                        + C_cub_q2 * kap_ray_cap * (T_del_hi ** 3) / ((T_e ** 2) * ((ONE - W_t) ** 3)))
@@ -878,7 +884,7 @@ def _cert_Ep_single_iv(A_iv, q_min_ray, r3_r2_ub):
             closed_t = True
             break
         qE_t = iv_ub(qE_new * iv.mpf('1.05'))
-    assert closed_t
+    _check(closed_t)
     P_hi_t = ONE + TWO * (iv_max_ub(ZERO, lLe_hi) + qE_t) / T_e
     Q_hi_t = (A_iv - qE_t) / T_e
     Ep_tail = PI * (A_iv - qE_t) * iv.sqrt(TWO / (P_hi_t + iv.sqrt(P_hi_t * P_hi_t + iv.mpf(4) * Q_hi_t * Q_hi_t)))
@@ -903,7 +909,7 @@ def cert_Ep_over_sqrtA_iv(A0_iv, q_min_ray):
     A_pk = iv_max_ub(A0_iv, PI * q_iv)
     a0 = c_out_lo_q2; b0 = C_u2_q2
     alp1_r = iv_ub(iv.mpf('0.1638') * kap_cap)
-    assert iv.sin(alp1_r).a > (kap_cap / (TWO * PI)).b
+    _check(iv.sin(alp1_r).a > (kap_cap / (TWO * PI)).b)
     thc_r = HALF * alp1_r
     C_ratio_r = iv_ub(TWO / (PI * (iv.sin(thc_r) / thc_r) * iv.cos(alp1_r)))
     # Branch 3 (x_p >= 0.060*n): q >= A/pi => q/sqrt(A) >= sqrt(q/pi) >= sqrt(q_min/pi), q/A >= 1/pi!
@@ -940,7 +946,7 @@ def cert_Ep_over_sqrtA_iv(A0_iv, q_min_ray):
                 mid = HALF * (lo_w + hi_w)
                 if rhs_w(mid).b < (ONE / Tb).a: lo_w = iv_lb(mid)
                 else: hi_w = iv_ub(mid)
-        assert lo_w.a > 0
+        _check(lo_w.a > 0)
         min_c = iv_min_lb(min_c, iv_min_lb(c_cap, PI * d_min * lo_w))
     # 2. Analytic T >= 14.0 tail: split tau := A/T <= 0.60 vs tau > 0.60!
     T_e = T_edges_fine[-1]; tau_sw = iv.mpf('0.60')
@@ -951,17 +957,17 @@ def cert_Ep_over_sqrtA_iv(A0_iv, q_min_ray):
     eps_A = iv.mpf('0.15')  # qE / A <= eps_A (verified self-consistently!)
     P_hi_a = ONE + TWO * (iv_max_ub(ZERO, lLe_hi) / T_e + eps_A * tau_sw)
     P_lo_a = ONE + TWO * (iv_min_lb(ZERO, lLe_lo) / T_e - eps_A * tau_sw)
-    assert P_lo_a.a > mp.mpf('0.40')
+    _check(P_lo_a.a > mp.mpf('0.40'))
     Tyh_over_A = (ONE + eps_A) / iv.sqrt(P_lo_a)
     Txm1_over_A = (TWO * (iv_max_ub(iv_abs_ub(lLe_lo), iv_abs_ub(lLe_hi)) / A0_iv + eps_A) + tau_sw * (Tyh_over_A ** 2)) / (ONE + iv.sqrt(P_lo_a))
     Tdel_over_A = iv.sqrt(Txm1_over_A ** 2 + Tyh_over_A ** 2)
     dh_a = Tdel_over_A * tau_sw
     W_a = HALF * C_Wc_q2 * kap_cap * dh_a
-    assert W_a.b < mp.mpf('0.40')
+    _check(W_a.b < mp.mpf('0.40'))
     eps_A_chk = iv_ub(C_psi_q2 * kap_cap * Tdel_over_A
                       + HALF * C_b1_r * tau_sw * (Tdel_over_A ** 2)
                       + C_cub_q2 * kap_cap * (tau_sw ** 2) * (Tdel_over_A ** 3) / ((ONE - W_a) ** 3))
-    assert eps_A_chk.b <= eps_A.a, f"eps_A_chk = {fmt_hi(eps_A_chk)}"
+    _check((eps_A_chk.b <= eps_A.a), (f"eps_A_chk = {fmt_hi(eps_A_chk)}"))
     c_T_2a = iv_lb(PI * (ONE - eps_A) * iv.sqrt(A0_iv) * iv.sqrt(TWO / (P_hi_a + iv.sqrt(P_hi_a * P_hi_a + iv.mpf(4) * ((ONE - eps_A) * tau_sw) ** 2))))
     #   2b) tau = A/T > 0.60 and T >= 14.0 (Branch 5 in w1 = yh/sqrt(tau), u1 = xh/sqrt(tau); E_p/sqrt(A) >= pi*sqrt(14)*w1!):
     ksq_tau = iv_ub(K_G2 * (PI * PI) / (A_pk * iv.sqrt(A_pk) * iv.sqrt(T_e)))
@@ -982,7 +988,7 @@ def cert_Ep_over_sqrtA_iv(A0_iv, q_min_ray):
             mid = HALF * (lo_1 + hi_1)
             if rhs_w1(mid).b < ONE.a: lo_1 = iv_lb(mid)
             else: hi_1 = iv_ub(mid)
-    assert lo_1.a > 0
+    _check(lo_1.a > 0)
     c_T_2b = iv_min_lb(c_2b_cap, PI * iv.sqrt(T_e) * lo_1)
     min_c = iv_min_lb(min_c, iv_min_lb(c_T_2a, c_T_2b))
     return iv_lb(min_c)
@@ -1008,16 +1014,16 @@ for Ta, Tb, Ll, Lh in bins_2c:
 lpos_e = iv_max_ub(ZERO, iv.log(Le_hi_2c))
 q_dpsi_x0_out = iv_max_ub(q_dpsi_x0_out, (lpos_e / c_out_lo_q2) * (C_psi_q2 * kap_q2_max + HALF * C_ratio_q2 * kap_q2_max * lpos_e / iv.mpf(14)))
 q_dpsi_x0_max = iv_max_ub(q_dpsi_x0_in, q_dpsi_x0_out)
-assert q_dpsi_x0_max.b < mp.mpf('0.15') and q_dpsi_x0_max.b < (PI / iv.mpf(3)).a
+_check(q_dpsi_x0_max.b < mp.mpf('0.15') and q_dpsi_x0_max.b < (PI / iv.mpf(3)).a)
 
 # 2. Certified Q_top = 1.00 & L_0 = 0.25*n dead-zone and side-line constants (ALL q >= 2):
 rho_top = iv.mpf('0.15')
 Q_at_015 = iv.mpf(8) * iv.cos(thc_q2) * iv.sin(rho_top * PI + HALF * thc_q2) * iv.sin(rho_top * PI - HALF * thc_q2)
-assert Q_at_015.a > ONE.b
+_check(Q_at_015.a > ONE.b)
 xp_top = rho_top * PI + HALF * thc_q2; xm_top = rho_top * PI - HALF * thc_q2
 c_out_lo_top = iv_lb(iv.log(TWO) * (iv.sin(xp_top) / xp_top) * (iv.sin(xm_top) / xm_top))
 Q_at_025 = iv.mpf(8) * iv.cos(thc_q2) * iv.sin(iv.mpf('0.25') * PI + HALF * thc_q2) * iv.sin(iv.mpf('0.25') * PI - HALF * thc_q2)
-assert Q_at_025.a > iv.mpf('3.7').b
+_check(Q_at_025.a > iv.mpf('3.7').b)
 
 def _cert_top_line_single_iv(E_H_lb, alpha_lo_iv, alpha_hi_iv, delta_H_iv, q_min_ray, r3_r2_ub):
     """
@@ -1027,7 +1033,7 @@ def _cert_top_line_single_iv(E_H_lb, alpha_lo_iv, alpha_hi_iv, delta_H_iv, q_min
     q_iv = iv.mpf(q_min_ray)
     kap_cap = K_G2 / (q_iv * q_iv)
     alp1_cap = iv_ub(iv.mpf('0.1638') * kap_cap * r3_r2_ub)
-    assert iv.sin(alp1_cap).a > ((kap_cap / (TWO * PI)) * r3_r2_ub).b
+    _check(iv.sin(alp1_cap).a > ((kap_cap / (TWO * PI)) * r3_r2_ub).b)
     thc_cap = HALF * alp1_cap
     one_m_s_hi = HALF
     C_1ms = iv_ub(ONE / ((iv.sin(HALF * thc_cap) / (HALF * thc_cap)) * iv.cos(alp1_cap)))
@@ -1046,24 +1052,24 @@ def _cert_top_line_single_iv(E_H_lb, alpha_lo_iv, alpha_hi_iv, delta_H_iv, q_min
     c_y_lo = iv_lb(c_in_lo_q2 * iv.exp(-zeta_box) / ((ONE + rz_box) ** 2))
     # FIX #83 item 2: Absorb linear term 2*C_psi*kap_sqrt_Tq_hi*Y via exact AM-GM into BOTH cy_eff and B_0!
     delta_y = iv.mpf('0.12')
-    assert (c_y_lo - delta_y).a > mp.mpf('0.40')
+    _check((c_y_lo - delta_y).a > mp.mpf('0.40'))
     cy_eff = iv_lb(c_y_lo - delta_y)
     eps_in_ub = iv.mpf('0.05')
     U0_in_max = iv_ub(lL_neg_max / q_iv + (C_psi_q2 ** 2) * iv.mpf(42) * kap_cap / (iv.mpf(4) * c_y_lo))
     eps_in_check = iv_ub(rho_psi_q2 * kap_cap * U0_in_max)
-    assert eps_in_check.b < eps_in_ub.a, f"eps_in_check = {fmt_hi(eps_in_check)}"
+    _check((eps_in_check.b < eps_in_ub.a), (f"eps_in_check = {fmt_hi(eps_in_check)}"))
     XY_hi = iv_ub((alpha_hi_iv + eps_in_ub) / c_ux_lo)
     B_0 = iv_ub(TWO * lL_neg_max / q_iv + ((C_psi_q2 * kap_sqrt_Tq_hi) ** 2) / delta_y)
     Y2_hi = iv_ub((B_0 + iv.sqrt(B_0 * B_0 + iv.mpf(4) * cy_eff * c_out_hi_q2 * (XY_hi ** 2))) / (TWO * cy_eff))
     Y_hi = iv_ub(iv.sqrt(Y2_hi))
     # FIX #83 item 1: Exact fac_U_top := 1 - C_ratio*(kap/c)*H >= 1 - 0.5*C_ratio_loc*sqrt(kap_cap/q)*Y_hi > 0.65!
     fac_U_top = iv_lb(ONE - HALF * C_ratio_loc * iv.sqrt(kap_cap / q_iv) * Y_hi)
-    assert fac_U_top.a > mp.mpf('0.60'), f"fac_U_top = {fmt_lo(fac_U_top)}"
+    _check((fac_U_top.a > mp.mpf('0.60')), (f"fac_U_top = {fmt_lo(fac_U_top)}"))
     # Exact LOWER bound on X and UPPER bound on Y/X (dividing -U(x_*,0) bound by fac_U_top!):
     dpsi_over_X = iv_ub(C_psi_q2 * kap_sqrt_Tq_hi
                         + (HALF * C_ratio_loc * kap_cap / fac_U_top) * (lL_pos_max / q_iv + C_psi_q2 * kap_sqrt_Tq_hi * Y_hi + HALF * C_u2_q2 * Y2_hi))
     X_lo = iv_lb(alpha_lo_iv / (C_u2_q2 * Y_hi + dpsi_over_X))
-    assert X_lo.a > mp.mpf('0.30'), f"X_lo = {fmt_lo(X_lo)}"
+    _check((X_lo.a > mp.mpf('0.30')), (f"X_lo = {fmt_lo(X_lo)}"))
     Y_over_X_hi = iv_ub(Y_hi / X_lo)
     # Close the bootstrap bounds strictly in 50-digit iv (FIX #83 item 1: factor 2 on C_psi term & divide by fac_U_top!):
     zeta_over_1ms = iv_ub(C_1ms * k_sq_qT * Y_hi)
@@ -1071,9 +1077,9 @@ def _cert_top_line_single_iv(E_H_lb, alpha_lo_iv, alpha_hi_iv, delta_H_iv, q_min
     xi_over_1ms = iv_ub(C_1ms * (alp1_cap + k_sq_qT * X_ex_hi))
     zeta_H_hi = iv_ub(one_m_s_hi * zeta_over_1ms)
     xi_star_hi = iv_ub(one_m_s_hi * xi_over_1ms)
-    assert zeta_over_1ms.b < rz_box.a, f"zeta/(1-s) = {fmt_hi(zeta_over_1ms)} >= {fmt_lo(rz_box)}"
-    assert xi_over_1ms.b   < rx_box.a, f"xi_*/(1-s) = {fmt_hi(xi_over_1ms)} >= {fmt_lo(rx_box)}"
-    assert xi_star_hi.b    < (iv.mpf('0.10') * PI).a  # x_* < 0.05*n << L_0 = 0.25*n!
+    _check((zeta_over_1ms.b < rz_box.a), (f"zeta/(1-s) = {fmt_hi(zeta_over_1ms)} >= {fmt_lo(rz_box)}"))
+    _check((xi_over_1ms.b   < rx_box.a), (f"xi_*/(1-s) = {fmt_hi(xi_over_1ms)} >= {fmt_lo(rx_box)}"))
+    _check(xi_star_hi.b    < (iv.mpf('0.10') * PI).a)  # x_* < 0.05*n << L_0 = 0.25*n!
 
     # 3. Certified slope bound |U_y(x, H) / (-U_x(x, H))| <= S_0 + S_1 * sqrt(s(x)) (FIX #83 item 3!):
     #    - Exact lower bound on s(x) = U(x_*, H) - U(x, H) >= c_sl_H_top * 0.5 * (X_x^2 - X_*^2) on Q < 1.00 (xi <= 0.30*pi),
@@ -1094,7 +1100,7 @@ def _cert_top_line_single_iv(E_H_lb, alpha_lo_iv, alpha_hi_iv, delta_H_iv, q_min
 
     # 4. Crossing & outer integrals (both +x_* and -x_*, times 2 for UHP+LHP, divided by 2*pi => overall 2/pi!):
     s0 = iv_min_ub(iv.mpf('0.25'), delta_H_iv / (TWO * (M_sl_near + S_out_1)))
-    assert (S_in_half * s0 + S_out_1 * (s0 ** iv.mpf('1.5'))).b <= (HALF * delta_H_iv).a
+    _check((S_in_half * s0 + S_out_1 * (s0 ** iv.mpf('1.5'))).b <= (HALF * delta_H_iv).a)
     c_mid = TWO * s0 * (M_sl_near + S_out_1 * iv.sqrt(s0)) * iv.exp(iv.mpf('1.5') * s0) / (TWO * iv.sin(delta_H_iv / iv.mpf(4)))
     c_trn_in  = M_sl_near * iv.log((iv.exp(ONE) - ONE) / (iv.exp(s0) - ONE))
     c_trn_out = (M_sl_out0 + S_out_1) * iv.log((iv.exp(ONE) - ONE) / (iv.exp(s0) - ONE))
@@ -1126,12 +1132,12 @@ def _cert_top_line_single_iv(E_H_lb, alpha_lo_iv, alpha_hi_iv, delta_H_iv, q_min
     #    U(x, H) <= fac_U_top * U(x, 0) + dU_top <= -fac_U_top*(n/2)*log(1 + Q(x)) + dU_top!
     dU_top = iv_ub(C_psi_q2 * kap_sqrt_Tq_hi * Y_hi + HALF * C_u2_q2 * Y2_hi)
     u_dead_top = iv_ub(L_hi_2c * iv.exp(dU_top) * (TWO ** (-fac_U_top * N0 / TWO)))
-    assert u_dead_top.b < mp.mpf('1e-5'), f"u_dead_top = {fmt_hi(u_dead_top)}"
-    assert (iv.mpf(3) / N0).b < (HALF * fac_U_top * iv.log(TWO)).a
+    _check((u_dead_top.b < mp.mpf('1e-5')), (f"u_dead_top = {fmt_hi(u_dead_top)}"))
+    _check((iv.mpf(3) / N0).b < (HALF * fac_U_top * iv.log(TWO)).a)
     L_dead_top = iv_ub((TWO / PI) * (iv.mpf('0.25') * N0) * (iv.mpf(4) * PI * N0) * (u_dead_top / (ONE - u_dead_top)) * log_eH)
     u_side = iv_ub(L_hi_2c * iv.exp(dU_top) * ((ONE + Q_at_025) ** (-fac_U_top * N0 / TWO)))
-    assert u_side.b < mp.mpf('1e-18'), f"u_side = {fmt_hi(u_side)}"
-    assert (iv.mpf(4) / N0).b < (HALF * fac_U_top * iv.log(ONE + Q_at_025)).a  # ensures n^3 * u_side (incl. q <= n/6!) decr in n >= 132!
+    _check((u_side.b < mp.mpf('1e-18')), (f"u_side = {fmt_hi(u_side)}"))
+    _check((iv.mpf(4) / N0).b < (HALF * fac_U_top * iv.log(ONE + Q_at_025)).a)  # ensures n^3 * u_side (incl. q <= n/6!) decr in n >= 132!
     L_side = iv_ub(TWO * (N0 / iv.mpf(72)) * (iv.mpf(4) * PI * N0) * (u_side / (ONE - u_side)))
     L_real_tail = iv_ub(HALF * N0 * (L_hi_2c * ((ONE + Q_at_025) ** (-N0 / TWO))) * TWO)
     return iv_ub(L_cross * log_eH + L_ibp + L_dead_top), iv_ub(L_side + L_real_tail)
@@ -1153,20 +1159,20 @@ delta_C1 = iv_lb(iv.mpf('0.28') * PI)
 delta_C1_mid = iv_lb(PI / iv.mpf(6))   # exact pi - 5*pi/6 = pi/6 for m=0, sgn=+1 on |psi| <= 2*pi/3!
 delta_C2 = iv_lb(iv.mpf('0.18') * PI)
 E_H_pi_q2 = cert_Ep_lb_iv(TWO * PI)
-assert E_H_pi_q2.a > mp.mpf('7.0'), f"E_H_pi_q2 = {fmt_lo(E_H_pi_q2)}"
+_check((E_H_pi_q2.a > mp.mpf('7.0')), (f"E_H_pi_q2 = {fmt_lo(E_H_pi_q2)}"))
 E_H_C2_pi = cert_Ep_lb_iv(PI)
-assert E_H_C2_pi.a > mp.mpf('4.5'), f"E_H_C2_pi = {fmt_lo(E_H_C2_pi)}"
+_check((E_H_C2_pi.a > mp.mpf('4.5')), (f"E_H_C2_pi = {fmt_lo(E_H_C2_pi)}"))
 line_Case1_single = cert_top_line_err_iv(E_H_pi_q2, PI, PI, delta_C1, q_min_ray=2)
 line_Case1_mid    = cert_top_line_err_iv(E_H_pi_q2, PI, PI, delta_C1_mid, q_min_ray=2)
 line_Case2_single = cert_top_line_err_iv(E_H_C2_pi, iv.mpf('0.54') * PI, iv.mpf('0.75') * PI, delta_C2, q_min_ray=2)
-assert line_Case1_single.b < mp.mpf('0.03')
+_check(line_Case1_single.b < mp.mpf('0.03'))
 
 # Precompute EXPLICITLY CERTIFIED sqrt(A) constants for ALL q >= 5 Case 1 & ALL m >= 2 higher rays (FIX #83 item 4!):
 c_sqrt_q5 = cert_Ep_over_sqrtA_iv(iv.mpf(5) * PI, 5)
 E_H_q5 = iv_lb(c_sqrt_q5 * iv.sqrt(iv.mpf(5) * PI))
-assert E_H_q5.a > mp.mpf('8.0'), f"E_H_q5 = {fmt_lo(E_H_q5)}"
+_check((E_H_q5.a > mp.mpf('8.0')), (f"E_H_q5 = {fmt_lo(E_H_q5)}"))
 # Verify q * exp(-c_sqrt_q5 * sqrt(pi*q)) is strictly decreasing for ALL q >= 5 (c_sqrt*sqrt(5*pi) > 2):
-assert E_H_q5.a > TWO.b
+_check(E_H_q5.a > TWO.b)
 line_C1_q5_exp, line_C1_q5_side = cert_top_line_parts_iv(E_H_q5, PI, PI, delta_C1, q_min_ray=5)
 # For ALL q >= 5, sum over <= q Case 1 rays: <= 5 * line_C1_q5_exp + (N0/6) * line_C1_q5_side (since q <= c/2 <= n/6 and n*L_side decr in n >= 132!)
 line_C1_q5_all = iv_ub(iv.mpf(5) * line_C1_q5_exp + (N0 / iv.mpf(6)) * line_C1_q5_side)
@@ -1185,10 +1191,10 @@ def R_nonq_mero_iv(psi_max_iv):
     A_m0_pos = PI + psi_max_iv
     E_m0_pos = cert_Ep_lb_iv(A_m0_pos)
     if psi_max_iv.b <= mp.mpf('1.35'):
-        assert ((PI + psi_max_iv) / TWO).b < (iv.mpf('0.72') * PI).a
+        _check(((PI + psi_max_iv) / TWO).b < (iv.mpf('0.72') * PI).a)
         term_m0_pos = -TWO * iv.log(ONE - iv.exp(-E_m0_pos)) + line_Case1_single
     else:
-        assert ((PI + psi_max_iv) / TWO).b <= (iv.mpf(5) * PI / iv.mpf(6)).b + mp.mpf('1e-30')
+        _check(((PI + psi_max_iv) / TWO).b <= (iv.mpf(5) * PI / iv.mpf(6)).b + mp.mpf('1e-30'))
         term_m0_pos = -TWO * iv.log(ONE - iv.exp(-E_m0_pos)) + line_Case1_mid
     # m = 1 (both signs, ONLY exists when q >= 3):
     A_m1 = iv.mpf(3) * PI - psi_max_iv
@@ -1205,7 +1211,7 @@ def R_nonq_mero_iv(psi_max_iv):
     c_c2  = iv_lb(c_sq_c2  * iv.sqrt(iv.mpf('1.5') * PI))
     E_m2    = iv_lb(c_res * iv.sqrt(TWO))
     E_m2_c2 = iv_lb(c_c2  * iv.sqrt(TWO))
-    assert E_m2_c2.a > mp.mpf('7.0'), f"E_m2_c2 = {fmt_lo(E_m2_c2)}"
+    _check((E_m2_c2.a > mp.mpf('7.0')), (f"E_m2_c2 = {fmt_lo(E_m2_c2)}"))
     fac_res = ONE + TWO * (E_m2 + ONE) / (c_res * c_res)
     fac_c2  = ONE + TWO * (E_m2_c2 + ONE) / (c_c2 * c_c2)
     res_m2_sum = TWO * (-TWO * iv.log(ONE - iv.exp(-E_m2))) * fac_res
@@ -1230,7 +1236,7 @@ print(f"\n[Lemma G2.4] PASS (NEW 100% POLE-CERTIFIED pi-Line Meromorphic Residue
 print(f"  E_H(pi*q >= 2pi) >= {fmt_lo(E_H_pi_q2,3)},  E_H_C2(pi) >= {fmt_lo(E_H_C2_pi,3)},  line_C1 <= {fmt_hi(line_Case1_single,5)}")
 print(f"  |R_{{non-q}}| on |psi| <= 1.25:  <= {fmt_hi(R_peak)}")
 print(f"  |R_{{non-q}}| on |psi| <= 2pi/3: <= {fmt_hi(R_mid)}", flush=True)
-assert R_peak.b < mp.mpf('0.14') and R_mid.b < mp.mpf('0.38')
+_check(R_peak.b < mp.mpf('0.14') and R_mid.b < mp.mpf('0.38'))
 
 # ==========================================================================
 # LEMMA G2.5: 5-Line Pointwise-Split Far-Tail Decay (FIX #74 item 4: 1.15 & wired Hend_2c!)
@@ -1242,7 +1248,7 @@ def f_max_ub(ua, ub):
 
 for k in range(360):
     ua = u0_far * iv.mpf(k) / iv.mpf(360); ub = u0_far * iv.mpf(k + 1) / iv.mpf(360)
-    assert f_max_ub(ua, ub).b < (-c0_far * h_iv(ub)).a
+    _check(f_max_ub(ua, ub).b < (-c0_far * h_iv(ub)).a)
 
 I_psi_plus = ZERO; pk_psi_plus = ZERO; u_cut_tail = iv.mpf(14)
 N_psi = 1220; du_p = (u_cut_tail - u0_far) / iv.mpf(N_psi)
@@ -1259,7 +1265,7 @@ I_psi_plus = iv_ub(I_psi_plus + (PI * PI) / (iv.mpf(18) * u_cut_tail) + c0_far *
 lL_lo_2c = iv_lb(iv.log(L_lo_2c)); lL_hi_2c = iv_ub(iv.log(L_hi_2c))
 # FIX #74 item 4: use EXACT u_0 + lL_lo_2c (not hardcoded 1.18; e.g. 1.80 - 0.65 = 1.15)!
 u_shift_out = iv_lb(u0_far + lL_lo_2c)
-assert u_shift_out.a > mp.mpf('1.10')
+_check(u_shift_out.a > mp.mpf('1.10'))
 
 max_far_ratio = ZERO
 for Ta, Tb, L_lo_b, L_hi_b in bins_2c:
@@ -1312,7 +1318,7 @@ for Ta, Tb, L_lo_b, L_hi_b in bins_2c:
 # Analytic T >= 14.0 tail (FIX #74 item 4: wire EXACT Hend_2c and Le_lo_2c directly from Lemma G2.2c!):
 lLe_lo_2c = iv_lb(iv.log(Le_lo_2c))
 u_t14_sh = -lLe_lo_2c
-assert (TWO * (iv.mpf('6.20') + u_t14_sh) / (c_in_lo_q2 * iv.mpf(14))).b < mp.mpf('0.96')
+_check((TWO * (iv.mpf('6.20') + u_t14_sh) / (c_in_lo_q2 * iv.mpf(14))).b < mp.mpf('0.96'))
 E_in_tail_14 = ZERO; N_t14 = 88; du14 = (iv.mpf('6.20') - u0_far) / iv.mpf(N_t14)
 for k in range(N_t14):
     ua = u0_far + du14 * iv.mpf(k); ub = ua + du14
@@ -1329,7 +1335,7 @@ c_far_val = iv_lb(c0_far - max_far_ratio)
 eps_far_disc = iv_ub(TWO * pk_psi_plus + max_far_ratio * discH_2c)
 print(f"\n[Lemma G2.5] PASS (5-line 50-digit iv pointwise-split far-tail proof, wired Hend_2c >= {fmt_lo(Hend_2c_tilde,4)}):", flush=True)
 print(f"  Max tail/H ratio <= {fmt_hi(max_far_ratio,4)} (tail14={fmt_hi(rat_tail,4)}) => CERTIFIED c_far >= {fmt_lo(c_far_val,4)}, eps_far_disc <= {fmt_hi(eps_far_disc,4)}", flush=True)
-assert c_far_val.a > mp.mpf('0.80') and eps_far_disc.b < mp.mpf('0.15')
+_check(c_far_val.a > mp.mpf('0.80') and eps_far_disc.b < mp.mpf('0.15'))
 
 # ==========================================================================
 # LEMMA G2.7: Exact 50-Digit iv Multiplicative Pigeonhole-Annulus Lemma
@@ -1347,14 +1353,14 @@ assert c_far_val.a > mp.mpf('0.80') and eps_far_disc.b < mp.mpf('0.15')
 #      H_q^+(Lam_tilde) >= exp(-dl_rad)*H_q^+(Lam_*), and |M_q^+(Lam_tilde)| <= (n/(4*q))*(q*eps_rad/n) = eps_rad/4
 #      => linear phase drift on [-pi, pi] <= (pi/4)*eps_rad!
 w_rad_max = iv_ub(iv_max_ub(max_L_2a * rad_up, iv_max_ub(L_hi_2b, L_hi_2c)) * (ONE + eps_rad / N0))
-assert w_rad_max.b < mp.mpf('2.40')
+_check(w_rad_max.b < mp.mpf('2.40'))
 sin_se_coeff = (iv.mpf(441) / (PI * PI)) ** (ONE / iv.mpf(6))
 # In Box G2, d = gcd(c, j) >= 2 and j > c => j - c = d*(p0 - q) >= d >= 2!
 # Hence by Lemma 4.1(2): R_z/R_y <= exp(-(j-c)*pi*cot(alp1/2)) <= exp(-2*pi*cot(alp1/2)) <= exp(-c_se_g2 * n^{1/3})!
 c_se_g2 = iv_lb(iv.mpf(4) * PI * iv.cos(HALF * alp1_q1) * (iv.sin(alp1_q1) / alp1_q1) / sin_se_coeff)
-assert c_se_g2.a > mp.mpf('6.50')
+_check(c_se_g2.a > mp.mpf('6.50'))
 c_se_eff = iv_lb(c_se_g2 * (N0 - ONE) / N0)
-assert (c_se_eff * (N0 ** (ONE / iv.mpf(3)))).a > iv.mpf(9).b
+_check((c_se_eff * (N0 ** (ONE / iv.mpf(3)))).a > iv.mpf(9).b)
 
 def cert_E_cubic_branch_iv(alp1_br, n_sw_int):
     # Constant bounds on R_y and R_z/R_y inside this branch (using j - c >= d >= 2!):
@@ -1365,8 +1371,8 @@ def cert_E_cubic_branch_iv(alp1_br, n_sw_int):
     c_R = iv_ub(w_rad_max + iv.mpf('0.10'))
     u_y_max = iv_ub(c_R * RzRy_br)
     rho_x_max = iv_ub(c_R * Ry_br * Ry_br * RzRy_br)
-    assert (u_y_max * (ONE - u_y_max) * (ONE - Ry_br - u_y_max * Ry_br) - w_rad_max * RzRy_br).a > 0
-    assert (rho_x_max * (ONE - rho_x_max) * (ONE - Ry_br - rho_x_max) - w_rad_max * Ry_br * Ry_br * RzRy_br).a > 0
+    _check((u_y_max * (ONE - u_y_max) * (ONE - Ry_br - u_y_max * Ry_br) - w_rad_max * RzRy_br).a > 0)
+    _check((rho_x_max * (ONE - rho_x_max) * (ONE - Ry_br - rho_x_max) - w_rad_max * Ry_br * Ry_br * RzRy_br).a > 0)
     # Linear coefficients relative to q_pow := (R_z/R_y)^{1 - 1/N0}:
     q_pow_max = iv_ub(RzRy_br ** ((N0 - ONE) / N0))
     c_dy = iv_ub((c_R + rho_x_max / q_pow_max) / (ONE - rho_x_max))
@@ -1395,7 +1401,7 @@ def cert_E_cubic_branch_iv(alp1_br, n_sw_int):
 
 E_cubic_q1 = cert_E_cubic_branch_iv(alp1_q1, 2200)
 E_cubic_q2 = cert_E_cubic_branch_iv(alp1_q2, 100000)
-assert E_cubic_q1.b < mp.mpf('0.0005') and E_cubic_q2.b < mp.mpf('1e-10')
+_check(E_cubic_q1.b < mp.mpf('0.0005') and E_cubic_q2.b < mp.mpf('1e-10'))
 # Exact linear phase shift |M_q^+(Lam_tilde) * psi| <= (pi/4) * (-N0*log(1 - eps_rad/N0)) (FIX #83 polish!):
 eps_shift = iv_ub((PI / iv.mpf(4)) * (-N0 * iv.log(ONE - eps_rad / N0)))
 
@@ -1427,7 +1433,7 @@ def certify_hayman_iv(H_min_iv, eps_ph_0, eps_ph_1, eps_far, c_far, E_cub_iv, us
             else:
                 P_ph = (PI / TWO - ONE) - iv.log(TWO * (iv.cos(b / TWO) ** 2))
             ph = H_hi * P_ph + eps_loc + eps_shift
-            assert ph.b < (PI / TWO).a, f"Phase exceeded pi/2 at H={fmt_hi(H_hi,3)}, b={fmt_hi(b,3)}: ph={fmt_hi(ph,4)}"
+            _check((ph.b < (PI / TWO).a), (f"Phase exceeded pi/2 at H={fmt_hi(H_hi,3)}, b={fmt_hi(b,3)}: ph={fmt_hi(ph,4)}"))
             I_pos += iv.exp(-eps_loc - TWO * gam_loc * H_iv * s2) * iv.cos(ph) * (b - a)
             I_up += iv.exp(eps_loc - TWO * H_iv * s2) * (b - a)
         I_mid = ZERO
@@ -1439,7 +1445,7 @@ def certify_hayman_iv(H_min_iv, eps_ph_0, eps_ph_1, eps_far, c_far, E_cub_iv, us
             I_mid += iv.exp(eps_mid_loc - TWO * H_iv * s2) * (b - a)
         I_far = iv.exp(eps_far - c_far * H_iv) * (PI / iv.mpf(3))
         rat = (I_pos - I_mid - I_far) / (I_up + I_mid + I_far) - E_cub_iv
-        assert rat.a > 0, f"Hayman failed at H in [{fmt_lo(H_lo,3)}, {fmt_hi(H_hi,3)}]: {fmt_lo(rat)}"
+        _check((rat.a > 0), (f"Hayman failed at H in [{fmt_lo(H_lo,3)}, {fmt_hi(H_hi,3)}]: {fmt_lo(rat)}"))
         min_rat = iv_min_lb(min_rat, rat)
     # Analytic H >= 60 tail:
     H_tail = iv.mpf(60); u0 = iv.mpf('1.6')
@@ -1459,7 +1465,7 @@ def certify_hayman_iv(H_min_iv, eps_ph_0, eps_ph_1, eps_far, c_far, E_cub_iv, us
     I_mid_t = iv.exp(eps_1_t - c_sin_2p3 * (u0 ** 2)) / (TWO * c_sin_2p3 * u0)
     I_far_t = iv.sqrt(H_tail) * iv.exp(eps_far - c_far * H_tail) * (PI / iv.mpf(3))
     rat_t = (I_pos_t - I_mid_t - I_far_t) / (I_up_t + I_mid_t + I_far_t) - E_cub_iv
-    assert rat_t.a > 0
+    _check(rat_t.a > 0)
     return iv_min_lb(min_rat, rat_t)
 
 eps_far_q2 = iv_ub(R_mid + eps_ph_q2_log + eps_far_disc)
@@ -1475,7 +1481,7 @@ print(f"\n[Lemma G2.6 & G2.7] 50-DIGIT iv CERTIFIED NET HAYMAN LOWER BOUNDS (INC
 print(f"  Pigeonhole-Annulus E_cubic: q=1 <= {fmt_hi(E_cubic_q1,4)}, q>=2 <= {fmt_hi(E_cubic_q2,4)} (c_se >= {fmt_lo(c_se_g2,4)}, eps_shift <= {fmt_hi(eps_shift,4)})")
 print(f"  q >= 2 (H >= {fmt_lo(H_2c_tilde,4)}, R_pk={fmt_hi(R_peak,4)}, R_md={fmt_hi(R_mid,4)}, E_ph={fmt_hi(eps_ph_q2_log,4)}, c_far={fmt_lo(c_far_val,4)}): I_full / L1 >= +{fmt_lo(rat_q2,5)} >> 0")
 print(f"  q =  1 (H >= {fmt_lo(iv_min_lb(H_2a_tilde,H_2b_tilde),4)}, E_ph_pk={fmt_hi(eps_ph_q1_pk_log,4)}, E_ph_md={fmt_hi(eps_ph_q1_md_log,4)}, eps_far={fmt_hi(eps_far_q1,4)}): I_full / L1 >= +{fmt_lo(rat_q1,5)} >> 0", flush=True)
-assert rat_q2.a > mp.mpf('0.001') and rat_q1.a > mp.mpf('0.05')
+_check(rat_q2.a > mp.mpf('0.001') and rat_q1.a > mp.mpf('0.05'))
 
 # ==========================================================================
 # PART B: EXACT FINITE-n SANITY CROSS-CHECK ACROSS ALL 4 PARITY CASES OF BOX G2
@@ -1521,7 +1527,7 @@ for d, q, p0, q2k in [
         if abs(val) < 1e-13: break
         lx -= val / der
     lam = math.exp(lx)
-    assert 0.50 <= lam ** q <= 2.45
+    _check(0.50 <= lam ** q <= 2.45)
     N_phi = 80; dpsi = 2.0 * math.pi / N_phi; num = 0.0; den = 0.0
     for ip in range(N_phi):
         psi = -math.pi + (ip + 0.5) * dpsi
@@ -1532,7 +1538,7 @@ for d, q, p0, q2k in [
         for lr, ang in u_large: val *= (1.0 - zv * cmath.exp(complex(-lr, -ang)))
         num += val.real * dpsi; den += abs(val) * dpsi
     rat_ex = num / den
-    assert rat_ex > float((rat_q2 if q >= 2 else rat_q1).a)
+    _check(rat_ex > float((rat_q2 if q >= 2 else rat_q1).a))
     min_rat_ex = min(min_rat_ex, rat_ex); tested += 1
 print(f"  All {tested} exact finite-n Box G2 corners PASSED! Min exact I_pure/L1 = +{min_rat_ex:.5f} (total time {time.time() - t_start:.1f}s)")
 print("==========================================================================")

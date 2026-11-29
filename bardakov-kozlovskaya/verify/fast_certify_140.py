@@ -19,7 +19,13 @@ import sys
 import time
 from typing import Dict, List, Tuple
 
-sys.path.insert(0, r"d:\solving-conjectures\work\bardakov-kozlovskaya\verify")
+
+def _check(cond, msg=""):
+    if not cond:
+        raise SystemExit(f"VERIFICATION FAILED: {msg}" if msg else "VERIFICATION FAILED")
+
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import engine as bk
 
 
@@ -99,7 +105,7 @@ def poly_mul_fast(a: List[int], b: List[int]) -> List[int]:
         else:
             carry = 0
         res[i] = -v if neg else v
-    assert carry == 0 and (pc >> (B * out_len)) == 0, "Kronecker overflow!"
+    _check((carry == 0 and (pc >> (B * out_len)) == 0), ("Kronecker overflow!"))
     return res
 
 
@@ -133,7 +139,7 @@ def compute_elementary_coeffs_fast(n: int) -> Dict[Tuple[int, int, int], int]:
                     acc[idx] -= val
         row = []
         for val in acc:
-            assert val % j == 0, f"Exact division failed at n={n}, j={j}"
+            _check((val % j == 0), (f"Exact division failed at n={n}, j={j}"))
             row.append(val // j)
         E.append(row)
 
@@ -176,7 +182,7 @@ def compute_elementary_coeffs_fast(n: int) -> Dict[Tuple[int, int, int], int]:
                 jj = kz + r
                 lhs = E[j][r] if (j % 2 == 0) else -E[j][r]
                 rhs = E[jj][r] if (jj % 2 == 0) else -E[jj][r]
-                assert lhs == rhs, f"S_3 symmetry self-check failed at n={n}, j={j}, r={r}!"
+                _check((lhs == rhs), (f"S_3 symmetry self-check failed at n={n}, j={j}, r={r}!"))
 
     # 3. Convert to elementary symmetric basis e_1^a e_2^b e_3^c via addition-only Horner peeling
     max_q = n // 2
@@ -227,18 +233,18 @@ def compute_elementary_coeffs_fast(n: int) -> Dict[Tuple[int, int, int], int]:
             H = newH
             deg_h = new_deg
 
-        assert deg_h == d and len(H) == len(T)
+        _check(deg_h == d and len(H) == len(T))
         for q in range(len(T)):
             Tq = T[q]
             Hq = H[q]
             for k in range(len(Tq)):
                 Tq[k] -= Hq[k]
 
-        assert all(x == 0 for x in T[0]), f"Nonzero q=0 remainder at n={n}, c={c}!"
-        assert all(T[q][0] == 0 for q in range(len(T))), f"Nonzero k=0 remainder at n={n}, c={c}!"
+        _check((all(x == 0 for x in T[0])), (f"Nonzero q=0 remainder at n={n}, c={c}!"))
+        _check((all(T[q][0] == 0 for q in range(len(T)))), (f"Nonzero k=0 remainder at n={n}, c={c}!"))
 
         if d < 3:
-            assert all(x == 0 for row in T for x in row), f"Nonzero final remainder at n={n}!"
+            _check((all(x == 0 for row in T for x in row)), (f"Nonzero final remainder at n={n}!"))
             break
 
         new_d = d - 3
@@ -259,9 +265,9 @@ def certify_single_n(n: int) -> Tuple[int, int, int, int, float]:
     m = n // 2
     # Verify exact c=0 and c=1,b=0 closed formulas
     for b in range(m + 1):
-        assert coeffs[(n - 2 * b, b, 0)] == ((-4) ** b) * math.comb(m, b)
+        _check(coeffs[(n - 2 * b, b, 0)] == ((-4) ** b) * math.comb(m, b))
     if n >= 4:
-        assert coeffs[(n - 3, 0, 1)] == -n * (math.comb(2 * n, n) // 2 - 3)
+        _check(coeffs[(n - 3, 0, 1)] == -n * (math.comb(2 * n, n) // 2 - 3))
     zeros = 0
     sign_bad = 0
     for (a, b, c), val in coeffs.items():
@@ -270,7 +276,7 @@ def certify_single_n(n: int) -> Tuple[int, int, int, int, float]:
             zeros += 1
         elif (1 if val > 0 else -1) != exp_sgn:
             sign_bad += 1
-    assert zeros == 0 and sign_bad == 0, f"Certification failed at n={n}: zeros={zeros}, sign_bad={sign_bad}"
+    _check((zeros == 0 and sign_bad == 0), (f"Certification failed at n={n}: zeros={zeros}, sign_bad={sign_bad}"))
     dt = time.perf_counter() - t0
     return (n, len(coeffs), zeros, sign_bad, dt)
 
@@ -281,7 +287,7 @@ def main():
     for n in range(2, 31, 2):
         c1 = bk.compute_elementary_coeffs(n)
         c2 = compute_elementary_coeffs_fast(n)
-        assert c1 == c2, f"Mismatch at n={n}!"
+        _check((c1 == c2), (f"Mismatch at n={n}!"))
     print("  100% IDENTICAL on every coefficient for all even n = 2..30!")
 
     # 2. Certify ALL even n = 86, 88, ..., 130 in parallel!
@@ -306,7 +312,7 @@ def main():
     print(f"\nSUMMARY even n = 86..130 ({tot_c} exact integer coefficients, wall time {time.perf_counter()-t0:.2f}s):")
     print(f"  Total zeros:               {tot_z}")
     print(f"  Total sign-law violations: {tot_sb}")
-    assert tot_z == 0 and tot_sb == 0, f"Certification failed: total_zeros={tot_z}, total_sign_violations={tot_sb}"
+    _check((tot_z == 0 and tot_sb == 0), (f"Certification failed: total_zeros={tot_z}, total_sign_violations={tot_sb}"))
 
 
 if __name__ == "__main__":

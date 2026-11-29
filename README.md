@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24601452.svg)](https://doi.org/10.5281/zenodo.24601452) [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--3671--6846-A6CE39.svg)](https://orcid.org/0009-0006-3671-6846) [![Lean 4 Core](https://img.shields.io/badge/Lean%204%20Core-v4.36.0%20%7C%200%20sorry-blueviolet.svg)](lean/README.md) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Headline Result (2026-11-27): ✅ Bardakov–Kozlovskaya Conjecture 3.3(2) — COMPLETELY SOLVED & 100% INDEPENDENTLY VERIFIED**  
+> **Headline Result (2026-11-27): ✅ Bardakov–Kozlovskaya Conjecture 3.3(2) — COMPLETELY PROVED & ADVERSARIALLY AUDITED (HARDENED UNDER `python -O`)**  
 > **Published Preprint:** [Zenodo DOI (`10.5281/zenodo.24601452`)](https://zenodo.org/records/24601452) · HAL (`hal-05886306v1`, awaiting moderation) · [LaTeX Source (`main.tex`)](bardakov-kozlovskaya/paper/main.tex) · **[Lean 4 Core Formalization (`lean/`)](lean/README.md)**  
 > **Curated by [Atharvsinh Jadav](https://athrix.me/)** — [ORCID (`0009-0006-3671-6846`)](https://orcid.org/0009-0006-3671-6846) · [Website](https://athrix.me/) · [X (`@athrix_codes`)](https://x.com/athrix_codes) · [GitHub (`Atharvsinh-codez`)](https://github.com/Atharvsinh-codez) *(with the **Gemini 4 Neon Extra High multi-agent research swarm**)* · Licensed under the [MIT License](LICENSE).
 
@@ -29,9 +29,10 @@ A reproducible, zero-trust mathematical research repository combining **complete
 | **[`JOURNEY.md`](JOURNEY.md)** | *"How We Solved This: Atharvsinh Jadav & Gemini 4 Neon Extra High"* — full chronicle of target screening, catching a live external collision, the GLZ pivot, cracking BK 3.3(2), and the 17 adversarial audit bugs caught & killed. |
 | **[`THEOREMS.md`](THEOREMS.md)** | Complete catalogue of all **30** theorems, corollaries, lemmas, propositions, and exact disproofs proved across both campaigns. |
 | **[`EQUATIONS.md`](EQUATIONS.md)** | Clean LaTeX compendium of every defining polynomial, resultant, trigonometric derivative, 1D circle integral, Cauchy–Riemann / Hubbard–Stratonovich / IBP / Poisson identity, and real-stability equation. |
-| **[`bardakov-kozlovskaya/README.md`](bardakov-kozlovskaya/README.md)** | Complete guide to **The Jadav Sign-Law & Real-Rootedness Theorem** (SOLVED), 10-component verified margin table, SHA-256 checksums, and 182-script inventory. |
-| **[`bardakov-kozlovskaya/PROOF.md`](bardakov-kozlovskaya/PROOF.md)** | Self-contained 475-line master proof manuscript resolving Bardakov–Kozlovskaya Conjecture 3.3(2) for every even $n = 2m \ge 2$. |
-| **[`bardakov-kozlovskaya/AUDIT.md`](bardakov-kozlovskaya/AUDIT.md)** | Independent `@verifier` 10/10 sign-off report, 17-bug adversarial audit ledger, and exact SHA-256 checksums. |
+| **[`bardakov-kozlovskaya/README.md`](bardakov-kozlovskaya/README.md)** | Complete guide to the **Universal Sign Law and Slice Real-Rootedness Theorem** (SOLVED), 10-component verified margin table, SHA-256 checksums, and 182-script inventory. |
+| **[`bardakov-kozlovskaya/PROOF.md`](bardakov-kozlovskaya/PROOF.md)** | Self-contained master proof manuscript resolving Bardakov–Kozlovskaya Conjecture 3.3(2) for every even $n = 2m \ge 2$. |
+| **[`bardakov-kozlovskaya/REGIME2_DERIVATIONS.md`](bardakov-kozlovskaya/REGIME2_DERIVATIONS.md)** | Self-contained written derivations of all Regime 2 inequalities, monotonicity reductions, box passage, Euler–Maclaurin & Poisson remainders, algebraic IBP proofs, and the Piece G2 $q \ge 2$ margin. |
+| **[`bardakov-kozlovskaya/AUDIT.md`](bardakov-kozlovskaya/AUDIT.md)** | Internal adversarial `@verifier` 10/10 audit report, 17-bug adversarial audit ledger, and exact SHA-256 checksums. |
 | **[`gessel-lin-zeng/README.md`](gessel-lin-zeng/README.md)** | Complete guide to **Gessel–Lin–Zeng Conjecture 15** (OPEN), Jadav's Ma–Wang Sharpness Theorem, exact disproofs, standalone real-stability theorems, and 243-script inventory. |
 | **[`gessel-lin-zeng/AUDIT.md`](gessel-lin-zeng/AUDIT.md)** | Independent exact-arithmetic referee audit of every GLZ theorem, sharpness certificate, and operator disproof. |
 | **[`UNLISTED_CONJECTURES.md`](UNLISTED_CONJECTURES.md)** | Deduplicated audit of **308** unsolved conjectures around [`1337isnot1337/solved-conjectures`](https://github.com/1337isnot1337/solved-conjectures) (with Bardakov–Kozlovskaya Conjecture 3.3(2) now marked **SOLVED**). |
@@ -41,7 +42,7 @@ A reproducible, zero-trust mathematical research repository combining **complete
 
 ## Why This Matters (Research Impact)
 
-1. **Complete Resolution of Bardakov–Kozlovskaya Conjecture 3.3(2) (2023):** Closes an open conjecture in multivalued group theory ([arXiv:2305.07261](https://arxiv.org/abs/2305.07261), MathDB `#358383`) by proving a strictly stronger structural result — **The Jadav Sign-Law & Real-Rootedness Theorem** — establishing the exact universal sign law $\operatorname{sign}(c_{a,b,c}^{(2m)}) = (-1)^{b(c+1)+c}$ for **every** even integer $n = 2m \ge 2$ and every admissible triple $a + 2b + 3c = 2m$, driven by hidden simple real-rootedness of all interior $c$-slices ($n \ge 132$) and all $a=0, b=0, c=0$ boundaries (all even $n \ge 2$). Together with the already-resolved Part (1) (prime-power divisibility; Buchstaber–Kornev 2025/2026), this **completely resolves Conjecture 3.3**.
+1. **Complete Resolution of Bardakov–Kozlovskaya Conjecture 3.3(2) (2023):** Closes an open conjecture in multivalued group theory ([arXiv:2305.07261](https://arxiv.org/abs/2305.07261), MathDB `#358383`) by proving a strictly stronger structural result — the **Universal Sign Law and Slice Real-Rootedness Theorem** — establishing the exact universal sign law $\operatorname{sign}(c_{a,b,c}^{(2m)}) = (-1)^{b(c+1)+c}$ (first recorded in [Issue #174](https://github.com/1337isnot1337/solved-conjectures/issues/174) on 21 November 2026) for **every** even integer $n = 2m \ge 2$ and every admissible triple $a + 2b + 3c = 2m$, driven by hidden simple real-rootedness of all interior $c$-slices ($n \ge 132$) and all $a=0, b=0, c=0$ boundaries (all even $n \ge 2$). Together with Part (1) (a short corollary of Buchstaber–Kornev’s Wendt determinant formula and prime-order $n^4$-divisibility, [arXiv:2505.04296](https://arxiv.org/abs/2505.04296) / *Sb. Math.* 217:8 (2026)), this **completely resolves Conjecture 3.3**.
 2. **Saves researchers months/years on dead-end proof engines for Gessel–Lin–Zeng Conjecture 15:** Following Ma and Wang's October 2026 advance ([arXiv:2610.03111](https://arxiv.org/abs/2610.03111)) to $i \in \{1, 2, 3, k-2, k-1\}$, our exact integer/Fraction certificates prove that **all three standard proof engines fail** on the remaining open cases $4 \le i \le k-3$:
    - *(a) Per-subset common interlacers:* **Jadav's Ma–Wang Sharpness Theorem** proves Ma–Wang Theorem 2 is **100% sharp** at every next boundary ($i = 4$, $i = 5$, and $i = k-3$).
    - *(b) Bivariate real stability (Borcea–Brändén):* the surviving binomial-weighted candidate $B_k(x,y) = \sum \binom{k}{i} A_{k,i}(x) y^i$ fails at $k = 10$.
@@ -55,7 +56,7 @@ A reproducible, zero-trust mathematical research repository combining **complete
 
 For the symmetric $n$-valued Buchstaber–Novikov group polynomial
 $$p_n(x, y, z) = \prod_{k=0}^{n-1}\Bigl(z - (-1)^n(\alpha + \zeta^k \beta)^n\Bigr) = \sum_{a + 2b + 3c = n} c_{a,b,c}^{(n)}\, e_1^a e_2^b e_3^c \qquad (\alpha^n = x,\; \beta^n = y,\; \zeta = e^{2\pi i/n}),$$
-**Theorem 1.1 (The Jadav Sign-Law & Real-Rootedness Theorem; [`PROOF.md`](bardakov-kozlovskaya/PROOF.md))** proves for **every even integer $n = 2m \ge 2$**:
+**Theorem 1.1 (Universal Sign Law and Slice Real-Rootedness Theorem; [`PROOF.md`](bardakov-kozlovskaya/PROOF.md))** proves for **every even integer $n = 2m \ge 2$**:
 1. Every admissible coefficient $c_{a,b,c}^{(2m)}$ ($a + 2b + 3c = 2m$) is nonzero with exact sign
    $$\operatorname{sign}\!\bigl(c_{a,b,c}^{(2m)}\bigr) = (-1)^{b(c+1)+c} = \begin{cases} (-1)^b & \text{if } c \text{ is even,} \\ -1 & \text{if } c \text{ is odd.} \end{cases}$$
 2. For every even $n \ge 132$ and every interior slice $2 \le c \le \lfloor(n-3)/3\rfloor$, $Q_c^{(2m)}(1, u) = \sum_{b=0}^{D_c} c_{2m-3c-2b,b,c}^{(2m)} u^b$ is **strictly simple real-rooted** (all roots positive for even $c$, all roots negative for odd $c$), strictly interleaved by universal trigonometric sample points $u_j$; and all four boundaries ($c=0, a=0, b=0, c=1$) are proved in exact closed form for **all** even $n \ge 2$.
@@ -103,11 +104,14 @@ Compiles all 5 Lean 4 Core modules (`SignLaw`, `BoundaryAndSample`, `ZeroCrevice
 
 ### Fast Smoke Suite (< 30 seconds total, run from repository root)
 ```bash
-# Bardakov-Kozlovskaya: exact 3-way engine, Regime 1, Lemma R2.1 + 2A, and 32 G3 corners
-python bardakov-kozlovskaya/verify/engine.py
-python bardakov-kozlovskaya/algebra/verify_regime1_complete.py
-python bardakov-kozlovskaya/analyst/certify_R2_1_and_2A_iv.py
-python bardakov-kozlovskaya/analyst/verify_G3_empirical_corners.py
+# Bardakov-Kozlovskaya (all checks active under python -O): boundaries, identities, 50-dps iv Regime 1, 2A, 2C
+python -O bardakov-kozlovskaya/algebra/probe_depressed_cubic.py
+python -O bardakov-kozlovskaya/algebra/verify_c1_and_probe_c2.py
+python -O bardakov-kozlovskaya/algebra/verify_exact_identities_mp.py
+python -O bardakov-kozlovskaya/algebra/verify_regime1_complete.py
+python -O bardakov-kozlovskaya/analyst/certify_R2_1_and_2A_iv.py
+python -O bardakov-kozlovskaya/analyst/certify_R2_3_iv.py
+python -O bardakov-kozlovskaya/verify/engine.py
 
 # Gessel-Lin-Zeng: clean integer/Fraction Ma-Wang sharpness certificates & B_10 disproof
 python gessel-lin-zeng/verify/verify_clean_laguerre_certs.py

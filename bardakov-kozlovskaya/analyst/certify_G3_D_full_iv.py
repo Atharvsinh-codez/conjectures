@@ -23,10 +23,21 @@ from scipy.integrate import quad
 import mpmath as mp
 from mpmath import iv
 
+
+def _check(cond, msg=""):
+    if not cond:
+        raise SystemExit(f"VERIFICATION FAILED: {msg}" if msg else "VERIFICATION FAILED")
+
+
 t_start = time.time()
 iv.dps = 50
 mp.mp.dps = 18  # fast precision for Part 0 numerical quad self-tests (restored to 50 before Part 1!)
 PI = iv.pi
+
+
+class CurvDomainExceeded(ValueError):
+    """Raised when optional peak-curvature shortcut nears the boundary-pole hit angle."""
+    pass
 
 # ==============================================================================
 # PART 0: FAST MACHINE-PRECISION SELF-TEST OF ALL 5 EXACT (1-w)-FREE IDENTITIES
@@ -42,7 +53,7 @@ def run_part0_selftests():
         kap = 2.0 * fpi * fsin(j * fpi / n) * fsin((j + c) * fpi / n) / fsin(c * fpi / n)
         tau = c * r0 * kap
         p0 = round(r0 * j / c)
-        assert r0 * j - c * p0 == D
+        _check(r0 * j - c * p0 == D)
         rj = fsin(j * fpi / n) / fsin((j + c) * fpi / n)
         sj = fsin(c * fpi / n) / fsin((j + c) * fpi / n)
         th_c = c * fpi / n
@@ -108,7 +119,7 @@ def run_part0_selftests():
         i2r, _ = quad(lambda u: (L1(u, th) * W2_free(u)).real, -L_u, L_u, points=[-u0, u0], limit=120, epsabs=1e-9)
         i2i, _ = quad(lambda u: (L1(u, th) * W2_free(u)).imag, -L_u, L_u, points=[-u0, u0], limit=120, epsabs=1e-9)
         err_W2 = abs(P2_num - (H_term + B1_term - (i2r + 1j * i2i)))
-        assert err_g1_W1 < 1e-8 and err_g1_W2 < 1e-8 and err_W1 < 1e-8 and err_W2 < 1e-6, (err_g1_W1, err_g1_W2, err_W1, err_W2)
+        _check((err_g1_W1 < 1e-8 and err_g1_W2 < 1e-8 and err_W1 < 1e-8 and err_W2 < 1e-6), ((err_g1_W1, err_g1_W2, err_W1, err_W2)))
         print(f"  [PASS] c={c:2d} j={j:2d} r0={r0} D={D:+d} tau={tau:5.2f} | err_g1(W1)={err_g1_W1:.1e} err_g1(W2)={err_g1_W2:.1e} | err_W1@pi={err_W1:.1e} | err_W2={err_W2:.1e}")
     selftest_identities(20, 21, 1, +1, 0.20, 0.42)
     selftest_identities(20, 39, 1, -1, 0.20, 0.42)
@@ -132,7 +143,7 @@ def box_geom(kap_ub):
     # Since sin(x) >= x - x^3/6 for x in (0, 0.10), al_ub = (kap_ub/(2*pi)) / (1 - (kap_ub/(2*pi))^2/6):
     y = kap_ub / (2 * PI)
     al_b = iv.mpf((y / (1 - (y ** 2) / 5)).b)
-    assert (iv.sin(al_b) - y).a > 0
+    _check((iv.sin(al_b) - y).a > 0)
     th_m = al_b / 2
     S_b = iv.sin(al_b) / al_b
     c_sh = iv.mpf(1) / (24 * (1 - (th_m ** 2) / 24))
@@ -142,14 +153,14 @@ def box_geom(kap_ub):
     xcot = (th_m / 2) * iv.cos(th_m / 2) / iv.sin(th_m / 2)
     te_lo = xcot
     te_hi = 1 / (iv.cos(al_b) ** 2)
-    assert (1 - te_lo).b <= (te_hi - 1).a
+    _check((1 - te_lo).b <= (te_hi - 1).a)
     T_c5 = iv.mpf('0.05'); ut_c5 = iv.mpf('0.080')
-    assert (iv.sin(ut_c5) - iv.sqrt(T_c5 / 8)).a > 0
+    _check((iv.sin(ut_c5) - iv.sqrt(T_c5 / 8)).a > 0)
     sinc_c5_sq = (iv.sin(ut_c5) / ut_c5) ** 2
     sinc_2c5 = iv.sin(2 * ut_c5) / (2 * ut_c5)
     c_re5 = te_lo * sinc_2c5 / (1 + T_c5)
     T_in = gam_m * iv.mpf('0.31'); ut_in = iv.mpf('0.55') * th_m
-    assert T_in.b < T_c5.a
+    _check(T_in.b < T_c5.a)
     sinc_in_sq = (iv.sin(ut_in) / ut_in) ** 2
     sinc_2in = iv.sin(2 * ut_in) / (2 * ut_in)
     c_rein = te_lo * sinc_2in / (1 + T_in)
@@ -166,7 +177,7 @@ def box_geom(kap_ub):
     q_str = 1 - r_br
     te_str = te_hi * (iv.mpf(2) ** r_br) / (q_str ** 2)
     ut_50 = iv.mpf('0.255')
-    assert (iv.sin(ut_50) - iv.mpf('0.501') / iv.sqrt(iv.mpf(4))).a > 0
+    _check((iv.sin(ut_50) - iv.mpf('0.501') / iv.sqrt(iv.mpf(4))).a > 0)
     c_re50 = te_lo * ((iv.log(iv.mpf('1.5')) - iv.log(1 + T_in)) / (iv.mpf('0.5') - T_in)) * (iv.sin(2 * ut_50) / (2 * ut_50))
     return dict(al=al_b, th_m=th_m, S=S_b, S_half=S_half, C_D0=C_D0, K_D2=K_D2, C_D2=C_D2, gam=gam_m,
                 te_lo=te_lo, te_hi=te_hi, te_str=te_str, T_c5=T_c5, sinc_c5_sq=sinc_c5_sq,
@@ -193,11 +204,11 @@ def _F_mlog(x):
 def int_mlog_ub(alpha, d1_lo, d2_hi, x_f_lo, r_f_ub, du):
     """Exact 50-digit iv upper bound on int_{ua}^{ub} (-log(1 - r_f(u))) du (#106 fix #3, ZERO hardcoded 14.0!)."""
     a_lo = iv.mpf(alpha.a)
-    assert a_lo.a > 0, f"int_mlog_ub alpha <= 0: {alpha}"
+    _check((a_lo.a > 0), (f"int_mlog_ub alpha <= 0: {alpha}"))
     x1 = a_lo * iv.mpf(max(mp.mpf(0), d1_lo.a))
     x2 = a_lo * iv.mpf(d2_hi.b)
     res = (_F_mlog(x2) - _F_mlog(x1)) / a_lo
-    assert res.b > 0
+    _check(res.b > 0)
     if x_f_lo.a > mp.mpf('1e-6'):
         res = iv_min_hi(res, (-iv.log(1 - r_f_ub)) * du)
     return iv.mpf(res.b)
@@ -205,13 +216,13 @@ def int_mlog_ub(alpha, d1_lo, d2_hi, x_f_lo, r_f_ub, du):
 # Zero-hardcoded universal G3 Pigeonhole-Annulus E_cubic_G3_sub + shifted-line NB_err / Y_big_err:
 G0_D = box_geom(R0K_MAX)
 N_G3_D = iv.mpf(int(G0_D['n_min'].a))
-assert N_G3_D.a >= 1000
+_check(N_G3_D.a >= 1000)
 K_jc_D = (CK2_MAX / (2 * (PI ** 4) * (G0_D['S'] ** 4))) ** (iv.mpf(1) / 3)
 xcot_D = (G0_D['al'] / 2) * iv.cos(G0_D['al'] / 2) / iv.sin(G0_D['al'] / 2)
 c_se_D = 2 * xcot_D / K_jc_D
 c_se_D_eff = c_se_D * ((N_G3_D - 1) / N_G3_D)
 N_sp_D = iv.mpf(50000)
-assert ((12 / c_se_D_eff) ** 3).b < N_sp_D.a
+_check(((12 / c_se_D_eff) ** 3).b < N_sp_D.a)
 M4_D = iv_max_hi((N_sp_D ** 4) * (G0_D['RzRy'] ** ((N_G3_D - 1) / N_G3_D)),
                  (N_sp_D ** 4) * iv.exp(-c_se_D_eff * (N_sp_D ** (iv.mpf(1) / 3))))
 M3_D = iv_max_hi((N_sp_D ** 3) * (G0_D['RzRy'] ** ((N_G3_D - 1) / N_G3_D)),
@@ -224,14 +235,14 @@ E_cubic_D = (-iv.log(1 - (25 * lam_inv_D * lam_max_D * M4_D) / B_pure_den_D)
              + 20 * lam_max_D * M3_D)
 L1_shift_D = (1 - eps_ph_D / N_G3_D) ** (-N_G3_D)
 E_cubic_G3_sub = (iv.exp(E_cubic_D) - 1) * L1_shift_D
-assert E_cubic_G3_sub.b < mp.mpf('1e-5')
+_check(E_cubic_G3_sub.b < mp.mpf('1e-5'))
 
 r02k_max_1 = iv.sqrt(R3CK2_MAX / CT_MIN)
 NB_exp_D = (PI ** 2) * G0_D['c_rein'] * CT_MIN / r02k_max_1
 NB_err_D = 2 * iv.exp(-NB_exp_D) / (1 - iv.exp(-3 * NB_exp_D))
 Y_big_err_D = 100 * iv.exp(-9 * PI) / (1 - iv.exp(-9 * PI))
-assert NB_exp_D.a > 39 and NB_err_D.b < mp.mpf('1e-16') and Y_big_err_D.b < mp.mpf('1e-10')
-assert (PI * (1 + G0_D['C_D0'] * CK2_MAX) / N_G3_D + (iv.mpf('0.25') * G0_D['te_str'] / PI) * (G0_D['al'] / 2) * r02k_max_1).b < (iv.mpf('0.5') * iv.log(iv.mpf('1.5') / (1 + G0_D['T_in']))).a
+_check(NB_exp_D.a > 39 and NB_err_D.b < mp.mpf('1e-16') and Y_big_err_D.b < mp.mpf('1e-10'))
+_check((PI * (1 + G0_D['C_D0'] * CK2_MAX) / N_G3_D + (iv.mpf('0.25') * G0_D['te_str'] / PI) * (G0_D['al'] / 2) * r02k_max_1).b < (iv.mpf('0.5') * iv.log(iv.mpf('1.5') / (1 + G0_D['T_in']))).a)
 
 def solve_out_neg_E_D1(G, u0_lo, u0_hi, Del0_hi, ct_over_tau_min, ct_tau_min, ct_min, Delta_iv):
     d_hi = 1 + Del0_hi
@@ -253,28 +264,28 @@ def solve_out_neg_E_D1(G, u0_lo, u0_hi, Del0_hi, ct_over_tau_min, ct_tau_min, ct
         else:
             hi = mid
     E_cert = iv.mpf(lo)
-    assert E_cert.a > 0 and phi_ub(E_cert).b < Delta_iv.a
+    _check(E_cert.a > 0 and phi_ub(E_cert).b < Delta_iv.a)
     return E_cert
 
 def cert_E_higher_D1(G, u0_lo, u0_hi, Del0_hi, ct_over_tau_min, ct_tau_min, ct_min):
     d_hi = 1 + Del0_hi; d_lo = 1 - Del0_hi
     e_in_step = ((PI ** 2) / (G['te_hi'] * u0_hi)) * ct_over_tau_min
-    assert e_in_step.a > mp.mpf('5.0'), f"e_in_step={e_in_step}"
+    _check((e_in_step.a > mp.mpf('5.0')), (f"e_in_step={e_in_step}"))
     S_in_a = 2 * (-iv.log(1 - iv.exp(-e_in_step))) / (1 - iv.exp(-2 * e_in_step))
     S_in_b = iv.mpf(0)
     if u0_hi.b > (1 / (2 * d_hi)).a:
         d_m1 = 1 / (2 * d_hi)
         e_deep = G['c_rein'] * ct_tau_min * (2 * u0_lo * d_m1 - d_m1 ** 2) / (2 * d_hi)
-        assert e_deep.a > mp.mpf('4.5'), f"e_deep={e_deep}"
+        _check((e_deep.a > mp.mpf('4.5')), (f"e_deep={e_deep}"))
         S_in_b = 2 * (-iv.log(1 - iv.exp(-e_deep))) + 2 * (-iv.log(1 - iv.exp(-2 * e_in_step))) / (1 - iv.exp(-2 * e_in_step))
     # y > 0 outer branch (k >= 2 on BOTH sides, #106 fix #5b!):
     d_lo_u0 = 1 - iv_max_hi(Del0_hi, (G['K_D2'] * (u0_hi ** 2) - 1) * Del0_hi)
-    assert d_lo_u0.a > 0, f"d_lo_u0 <= 0: {d_lo_u0}"
+    _check((d_lo_u0.a > 0), (f"d_lo_u0 <= 0: {d_lo_u0}"))
     C_x = iv.sqrt(G['te_str'] / G['c_re50'])
     C_quad = (3 + d_hi / d_lo_u0) * G['te_str'] * C_x
     E_out_0 = (4 * (PI ** 2) * d_lo_u0 / G['te_str']) * ct_over_tau_min
     c_out = 2 * PI * iv.sqrt((2 * PI * ct_min * ct_over_tau_min) / C_quad)
-    assert E_out_0.a > mp.mpf('8.0') and c_out.a > mp.mpf('8.0')
+    _check(E_out_0.a > mp.mpf('8.0') and c_out.a > mp.mpf('8.0'))
     S_out_pos = iv.mpf(0); K_cut = 16
     for kk in range(2, K_cut + 1):
         ek = iv.mpf(max(E_out_0.a, (c_out * iv.sqrt(kk - 1)).a))
@@ -294,7 +305,7 @@ def cert_E_higher_D1(G, u0_lo, u0_hi, Del0_hi, ct_over_tau_min, ct_tau_min, ct_m
     s_d = iv.sqrt(c1 / E_16 + c2)
     A_tail = (2 * PI * d_hi * s_d + b1 * u0_hi) / E_16 + b1 * s_d + b2
     c_neg_tail = iv.sqrt(2 * PI / A_tail)
-    assert c_neg_tail.a > mp.mpf('3.0')
+    _check(c_neg_tail.a > mp.mpf('3.0'))
     u_nt = c_neg_tail * iv.sqrt(K_cut - 1)
     S_out_neg += 2 * iv.mpf('1.01') * (2 / (c_neg_tail ** 2)) * (u_nt + 1) * iv.exp(-u_nt)
     return S_in_a + S_in_b + S_out_pos + S_out_neg
@@ -463,9 +474,9 @@ def _check_par_li3_id():
         i_r = quad(lambda u: (-(NE_p(u, th_t) - NE_p(u, 0.0)) * W2_p(u)).real, -L_t, L_t, points=[-u0_t, u0_t], limit=200)[0]
         i_i = quad(lambda u: (-(NE_p(u, th_t) - NE_p(u, 0.0)) * W2_p(u)).imag, -L_t, L_t, points=[-u0_t, u0_t], limit=200)[0]
         rhs = (bdy_n(th_t) - bdy_n(0.0)) + (i_r + 1j * i_i)
-        assert abs((lhs_r + 1j * lhs_i) - rhs) < 1e-8, (th_t, lhs_r + 1j * lhs_i, rhs)
+        _check((abs((lhs_r + 1j * lhs_i) - rhs) < 1e-8), ((th_t, lhs_r + 1j * lhs_i, rhs)))
 mp.mp.dps = 50
-def log1p_polar(r_iv, ph_iv, r_ub):
+def log1p_polar(r_iv, ph_iv, r_ub, domain_exc=None):
     rv = float(r_ub.b)
     if rv < 0.05:
         M = 4
@@ -481,7 +492,10 @@ def log1p_polar(r_iv, ph_iv, r_ub):
     m2_a = xr ** 2 + yi ** 2
     m2_b = 1 + r_iv * (r_iv + 2 * c_p)
     m2 = iv.mpf([max(m2_a.a, m2_b.a), min(m2_a.b, m2_b.b)])
-    assert m2.a > mp.mpf('1e-6'), f"Near -1 singularity: m2={m2}"
+    if not (m2.a > mp.mpf('1e-6')):
+        if domain_exc is not None:
+            raise domain_exc(f"Near -1 singularity: m2={m2}")
+        raise SystemExit(f"VERIFICATION FAILED: Near -1 singularity: m2={m2}")
     re_part = iv.mpf('0.5') * iv.log(m2)
     if xr.a > 0 or yi.a > 0 or yi.b < 0:
         im_part = iv.atan2(yi, xr)
@@ -500,7 +514,7 @@ def log1p_polar(r_iv, ph_iv, r_ub):
         re_mv = re_m + iv_sym(rad); im_mv = im_m + iv_sym(rad)
         re_part = iv.mpf([max(re_part.a, re_mv.a), min(re_part.b, re_mv.b)])
         im_part = iv.mpf([max(im_part.a, im_mv.a), min(im_part.b, im_mv.b)])
-        assert re_part.a <= re_part.b and im_part.a <= im_part.b
+        _check(re_part.a <= re_part.b and im_part.a <= im_part.b)
     return re_part, im_part
 
 def inv_quad_ub(tau_lo, tau_hi, au_lo, pwr):
@@ -523,14 +537,14 @@ def eps_P_bound(G, tau_lo, tau_hi, au_lo, au_hi, c_min_iv, Del0_hi):
     im_t2 = G['te_hi'] * (1 + b_ub) * au_hi * G['thc_hi'] * rat_re
     dP_im_rel = iv_max_hi(im_t1, im_t2)
     ep = iv.sqrt(dP_re_rel ** 2 + dP_im_rel ** 2)
-    assert ep.b < mp.mpf('0.30'), f"eps_P too large: {float(ep.b)}"
+    _check((ep.b < mp.mpf('0.30')), (f"eps_P too large: {float(ep.b)}"))
     return ep
 
 def W1_W2_fin_tail_ub(G, tau_lo, tau_hi, L_iv, c_min_iv, Del0_hi):
     """Exact uniform upper bounds on |W1_fin|, |W2_fin| for u in [L_iv, u_0.05] AND on all of [-L_n, L_n]
     (for T(u) > 0.05), PLUS r_T5 & far_r5 >= 2*L_n*sup_{T(u)>0.05} r_f(u) (#106 fix #5a!)."""
-    assert (G['gam'] * (L_iv ** 2)).b <= mp.mpf('0.05'), f"gam*L^2 > 0.05: {G['gam']*L_iv**2}"
-    assert (L_iv * G['thc_hi']).b <= mp.mpf('0.080'), f"L*thc_hi > 0.080: {L_iv*G['thc_hi']}"
+    _check(((G['gam'] * (L_iv ** 2)).b <= mp.mpf('0.05')), (f"gam*L^2 > 0.05: {G['gam']*L_iv**2}"))
+    _check(((L_iv * G['thc_hi']).b <= mp.mpf('0.080')), (f"L*thc_hi > 0.080: {L_iv*G['thc_hi']}"))
     d_lo = 1 - Del0_hi
     f_p_lo = (1 - 1 / c_min_iv) * (1 - 1 / (2 * c_min_iv))
     mob_out = f_p_lo * (G['S'] ** 4) * G['te_lo'] * G['sinc_c5_sq']
@@ -548,10 +562,10 @@ def W1_W2_fin_tail_ub(G, tau_lo, tau_hi, L_iv, c_min_iv, Del0_hi):
     W1_fin_all = 2 * G['te_hi'] * tau_hi / (P_lo_all ** 2)
     W2_fin_all = 3 * ((2 * G['te_hi'] * tau_hi) ** 2) / (P_lo_all ** 4) + 8 * G['te_hi'] * tau_hi * G['thc_1ms'] / (P_lo_all ** 3)
     n_lo = iv.mpf(max(N_G3_D.a, G['n_min'].a))
-    assert (2 / iv.log(iv.mpf('1.05') / (1 + G['T_in']))).b < n_lo.a
+    _check((2 / iv.log(iv.mpf('1.05') / (1 + G['T_in']))).b < n_lo.a)
     r_T5 = ((1 + G['T_in']) / iv.mpf('1.05')) ** (n_lo / 2)
     far_r5 = n_lo * r_T5
-    assert far_r5.b < mp.mpf('1e-6')
+    _check(far_r5.b < mp.mpf('1e-6'))
     return W1_fin_out, W2_fin_out, W1_fin_all, W2_fin_all, r_T5, far_r5
 
 def dzeta_err_bound(G, u_lo, u_hi, u0_lo, u0_hi, tau_hi, Del0_hi, r0ck2_hi, inside):
@@ -581,7 +595,7 @@ def delta_fin_iv(G, u0_iv, Del0_hi, r0ck2_hi):
     return del_par + iv_sym(err)
 
 def H_fin0_iv(G, tau_iv, u0_iv, c_min_iv, Del0_hi):
-    assert u0_iv.b <= mp.mpf('0.52'), f"H_fin0_iv u0 > 0.52: {u0_iv}"
+    _check((u0_iv.b <= mp.mpf('0.52')), (f"H_fin0_iv u0 > 0.52: {u0_iv}"))
     f_p_hi = (1 + 1 / c_min_iv) * (1 + 1 / (2 * c_min_iv))
     f_p_lo = (1 - 1 / c_min_iv) * (1 - 1 / (2 * c_min_iv))
     M_hi = f_p_hi * G['te_hi'] / (G['S'] ** 4)
@@ -607,7 +621,7 @@ def make_params(ta, tb, ct_lo, ct_hi=None):
         while r_lb.a > iv.mpf(r0_int).b:
             r0_int += 1
         if r0_int > 1:
-            assert r_lb.a > iv.mpf(r0_int - 1).b
+            _check(r_lb.a > iv.mpf(r0_int - 1).b)
         r0_min = iv.mpf(r0_int)
     c_min_iv = iv.mpf(max((r0_min * ct_lo).a, (ta / R0K_MAX).a))
     kap_hi = iv_min_hi(R0K_MAX / r0_min, tb / c_min_iv)
@@ -626,7 +640,7 @@ def make_params(ta, tb, ct_lo, ct_hi=None):
 #   (2) ZERO-dz_e direct 2-step M_E * W_2 finite-n bound (tight for tau >= 5!)
 # ==============================================================================
 def _eval_g1_fin_single_iv(ta, tb, u0_iv, ct_lo, n_bins=56, ct_hi=None):
-    assert u0_iv.b <= mp.mpf('0.52'), f"g1 u0 > 0.52: {u0_iv}"
+    _check((u0_iv.b <= mp.mpf('0.52')), (f"g1 u0 > 0.52: {u0_iv}"))
     G, c_min_iv, r0ck2_hi, Del0_hi = make_params(ta, tb, ct_lo, ct_hi)
     tau_iv = iv.mpf([ta.a, tb.b])
     tau_lo = iv.mpf(ta.a); tau_hi = iv.mpf(tb.b)
@@ -709,7 +723,7 @@ def _eval_g1_fin_single_iv(ta, tb, u0_iv, ct_lo, n_bins=56, ct_hi=None):
             d_ang = iv.mpf(1) if ph_lim.b <= (PI / 2).a else (iv.sin(PI - ph_lim) if ph_lim.b < PI.a - mp.mpf('0.03') else iv.mpf(0))
             d_m = iv.mpf(max((1 - r_f_ub).a, d_ang.a))
             # Exact d_m & closed-form int_mlog_ub (#106 fix #3, ZERO hardcoded 0.05 / 14.0!):
-            assert d_m.a > mp.mpf('1e-4'), f"g1 inside d_m={d_m} at u=[{ua},{ub}]"
+            _check((d_m.a > mp.mpf('1e-4')), (f"g1 inside d_m={d_m} at u=[{ua},{ub}]"))
             alpha_in = G['c_rein'] * tau_lo * (u0_lo + ua)
             imlog_du = int_mlog_ub(alpha_in, u0_lo - ub, u0_lo - ua, x_f_lo, r_f_ub, du)
             dl_ub = (r_f_ub / d_m) * dz_e
@@ -730,7 +744,7 @@ def _eval_g1_fin_single_iv(ta, tb, u0_iv, ct_lo, n_bins=56, ct_hi=None):
                 ph_lim = iv_max_hi(abs(2 * PI * ua - PI), abs(2 * PI * ub - PI)) + dz_e
                 d_ang = iv.mpf(1) if ph_lim.b <= (PI / 2).a else (iv.sin(PI - ph_lim) if ph_lim.b < PI.a - mp.mpf('0.03') else iv.mpf(0))
             d_m = iv.mpf(max((1 - r_f_ub).a, d_ang.a))
-            assert d_m.a > mp.mpf('1e-4'), f"g1 outside d_m={d_m} at u=[{ua},{ub}]"
+            _check((d_m.a > mp.mpf('1e-4')), (f"g1 outside d_m={d_m} at u=[{ua},{ub}]"))
             alpha_out = G['c_re5'] * tau_lo * (ua + u0_hi)
             imlog_du = int_mlog_ub(alpha_out, ua - u0_hi, ub - u0_hi, x_f_lo, r_f_ub, du)
             dl_ub = (r_f_ub / d_m) * dz_e
@@ -739,7 +753,7 @@ def _eval_g1_fin_single_iv(ta, tb, u0_iv, ct_lo, n_bins=56, ct_hi=None):
         else:
             ph_st0 = 2 * PI * iv_abs_hi(del_f)
             d_st0 = iv.mpf(1) if ph_st0.b <= (PI / 2).a else iv.sin(PI - ph_st0)
-            assert d_st0.a > mp.mpf('0.05'), f"g1 straddle d_st0={d_st0}"
+            _check((d_st0.a > mp.mpf('0.05')), (f"g1 straddle d_st0={d_st0}"))
             err_i1 += (1 / d_st0) * W1_abs * (2 + rel_W1) * du
             dir_w2 += ((PI ** 2) / 6) * (1 + rel_W2) * W2_abs * du
 
@@ -758,7 +772,7 @@ def _eval_g1_fin_single_iv(ta, tb, u0_iv, ct_lo, n_bins=56, ct_hi=None):
     g1_dir_W2   = t1_iv + t2_par + iv_sym(err_t2 + 2 * dir_w2 + tail_2)
     lo_int = max(g1_par_diff.a, g1_dir_W2.a)
     hi_int = min(g1_par_diff.b, g1_dir_W2.b)
-    assert lo_int <= hi_int, f"g1 intersection empty: {g1_par_diff} vs {g1_dir_W2}"
+    _check((lo_int <= hi_int), (f"g1 intersection empty: {g1_par_diff} vs {g1_dir_W2}"))
     return iv.mpf([lo_int, hi_int])
 
 def eval_g1_fin_iv(ta, tb, u0_iv, ct_lo, n_bins=56, ct_hi=None):
@@ -806,7 +820,7 @@ def f_cub_periodic_iv(a_iv):
 # ==============================================================================
 def _prepare_Psi_W1_cache(ta, tb, u0_iv, ct_lo, ct_hi=None, allow_cub=False):
     """Lossless precomputation of all theta-independent u-grid quantities for eval_Psi_diff_W1_iv (exact same 50-dps iv math!)."""
-    assert u0_iv.b <= mp.mpf('0.52'), f"W1 u0 > 0.52: {u0_iv}"
+    _check((u0_iv.b <= mp.mpf('0.52')), (f"W1 u0 > 0.52: {u0_iv}"))
     G, c_min_iv, r0ck2_hi, Del0_hi = make_params(ta, tb, ct_lo, ct_hi)
     tau_iv = iv.mpf([ta.a, tb.b]); tau_lo = iv.mpf(ta.a); tau_hi = iv.mpf(tb.b)
     u0_lo = iv.mpf(u0_iv.a); u0_hi = iv.mpf(u0_iv.b)
@@ -897,7 +911,7 @@ def _prepare_Psi_W1_cache(ta, tb, u0_iv, ct_lo, ct_hi=None, allow_cub=False):
                 else:
                     d0_ang = iv.mpf(0)
                 d_m0 = iv.mpf(max((1 - r_f_ub).a, d0_ang.a))
-                assert d_m0.a > mp.mpf('1e-4'), f"W1 d_m0={d_m0} at u=[{ua},{ub}]"
+                _check((d_m0.a > mp.mpf('1e-4')), (f"W1 d_m0={d_m0} at u=[{ua},{ub}]"))
             bins.append(('side', du, w2r, w2i, W1_abs, rel_W1, r_ub, rv, ph_w, M_cap_ev, M_cap_cub,
                          harm, sgn_th, r_f_ub, imlog_du, dz_e, m_re_triv_du, l_re_triv_du, ph_abs_u, d_m0))
         else:
@@ -1033,7 +1047,7 @@ def eval_Psi_diff_W1_iv(ta, tb, u0_iv, th_iv, ct_lo, need_im=False, g1_iv=None, 
                 if need_im:
                     ph_st0 = 2 * PI * iv_abs_hi(del_f)
                     d_st0 = iv.mpf(1) if ph_st0.b <= (PI / 2).a else iv.sin(PI - ph_st0)
-                    assert d_st0.a > mp.mpf('0.05'), f"W1 straddle d_st0={d_st0}"
+                    _check((d_st0.a > mp.mpf('0.05')), (f"W1 straddle d_st0={d_st0}"))
                     m_im_u = 2 * ((PI ** 2) / 6) + th_b / d_st0
                     m_im_st = iv_min_hi(m_im_u, ((th_b ** 3) / 6) / (d_st ** 2))
                     n_im_st = iv_min_hi(zeta3_D + th_b * (PI ** 2) / 6, ((th_b ** 3) / 6) / d_st)
@@ -1045,7 +1059,7 @@ def eval_Psi_diff_W1_iv(ta, tb, u0_iv, th_iv, ct_lo, need_im=False, g1_iv=None, 
                 if need_im:
                     ph_st0 = 2 * PI * iv_abs_hi(del_f)
                     d_st0 = iv.mpf(1) if ph_st0.b <= (PI / 2).a else iv.sin(PI - ph_st0)
-                    assert d_st0.a > mp.mpf('0.05'), f"W1 straddle d_st0={d_st0}"
+                    _check((d_st0.a > mp.mpf('0.05')), (f"W1 straddle d_st0={d_st0}"))
                     m_im_u = 2 * ((PI ** 2) / 6) + th_b / d_st0
                     n_im_u = zeta3_D + th_b * (PI ** 2) / 6
                     dir_im_cub_tot += 2 * m_im_u * W1_abs * (1 + rel_W1) * du
@@ -1069,7 +1083,7 @@ def eval_Psi_diff_W1_iv(ta, tb, u0_iv, th_iv, ct_lo, need_im=False, g1_iv=None, 
     drop_hi_dir = iv.mpf((main_1s_hi + iv.mpf(dir_re_tot.b)).b)
     drop_lo = iv.mpf(max(drop_lo_par.a, drop_lo_dir.a))
     drop_hi = iv.mpf(min(drop_hi_par.b, drop_hi_dir.b))
-    assert drop_lo.a <= drop_hi.b, f"drop intersection empty: par=[{drop_lo_par},{drop_hi_par}] vs dir=[{drop_lo_dir},{drop_hi_dir}]"
+    _check((drop_lo.a <= drop_hi.b), (f"drop intersection empty: par=[{drop_lo_par},{drop_hi_par}] vs dir=[{drop_lo_dir},{drop_hi_dir}]"))
     if not need_im:
         return drop_lo
     if g1_iv is None:
@@ -1086,7 +1100,7 @@ def eval_valley_drop_iv(ta, tb, u0_iv, th_iv, ct_lo, ct_hi=None, cache=None):
 # EVALUATOR C: PEAK CURVATURE -Re Psi_fin''(th) AND |Im Psi_fin''(th)| VIA W_2!
 # ==============================================================================
 def _eval_peak_curv_single_iv(ta, tb, u0_iv, th_iv, ct_lo, ct_hi=None):
-    assert u0_iv.b <= mp.mpf('0.52'), f"curv u0 > 0.52: {u0_iv}"
+    _check((u0_iv.b <= mp.mpf('0.52')), (f"curv u0 > 0.52: {u0_iv}"))
     G, c_min_iv, r0ck2_hi, Del0_hi = make_params(ta, tb, ct_lo, ct_hi)
     tau_iv = iv.mpf([ta.a, tb.b]); tau_lo = iv.mpf(ta.a); tau_hi = iv.mpf(tb.b)
     u0_lo = iv.mpf(u0_iv.a); u0_hi = iv.mpf(u0_iv.b)
@@ -1094,8 +1108,10 @@ def _eval_peak_curv_single_iv(ta, tb, u0_iv, th_iv, ct_lo, ct_hi=None):
     H_f = H_fin0_iv(G, tau_iv, u0_iv, c_min_iv, Del0_hi)
 
     ap = -2 * PI * del_f + th_iv; am = 2 * PI * del_f + th_iv
-    assert ap.a > -PI.a + mp.mpf('0.12') and ap.b < PI.a - mp.mpf('0.12')
-    assert am.a > -PI.a + mp.mpf('0.12') and am.b < PI.a - mp.mpf('0.12')
+    if not (ap.a > -PI.a + mp.mpf('0.12') and ap.b < PI.a - mp.mpf('0.12')):
+        raise CurvDomainExceeded(f"ap near +-pi: {ap}")
+    if not (am.a > -PI.a + mp.mpf('0.12') and am.b < PI.a - mp.mpf('0.12')):
+        raise CurvDomainExceeded(f"am near +-pi: {am}")
     # Exact zero-cancellation identity using tau_c3_mv:
     #   (tau/4)*(ap*c1i - am*c2i) = +PI * del_f * tc3i,   (tau/4)*(-ap*c1r + am*c2r) = +0.5 * th_iv * tc3r!
     tc3r, tc3i = tau_c3_mv(tau_lo, tau_hi, u0_lo, u0_hi)
@@ -1137,7 +1153,7 @@ def _eval_peak_curv_single_iv(ta, tb, u0_iv, th_iv, ct_lo, ct_hi=None):
         u_iv = iv.mpf([ua.a, ub.b])
         au_lo = iv.mpf(0) if (ua.a <= 0 <= ub.b) else iv.mpf(min(abs(ua.a), abs(ub.b)))
         au_hi = iv.mpf(max(abs(ua.a), abs(ub.b)))
-        assert ua.a >= 0 or ub.b <= 0
+        _check(ua.a >= 0 or ub.b <= 0)
         w2r, w2i = w2_par_mv(tau_lo, tau_hi, au_lo, au_hi)
         if ub.b <= 0:
             w2i = -w2i
@@ -1152,7 +1168,7 @@ def _eval_peak_curv_single_iv(ta, tb, u0_iv, th_iv, ct_lo, ct_hi=None):
             x_lo = tau_lo * (u0_lo ** 2 - au_hi ** 2)
             r_ub = iv.exp(-x_lo); r_iv = iv.exp(-tau_iv * (u0_iv ** 2 - u_iv ** 2))
             ph_iv = PI - 2 * PI * u_iv - th_iv
-            lr, li = log1p_polar(r_iv, ph_iv, r_ub)
+            lr, li = log1p_polar(r_iv, ph_iv, r_ub, domain_exc=CurvDomainExceeded)
             pr, _ = cmul(lr, li, w2r, w2i)
             i2_re += pr * du
             x_f_lo = G['c_rein'] * tau_lo * (u0_lo ** 2 - au_hi ** 2)
@@ -1171,7 +1187,8 @@ def _eval_peak_curv_single_iv(ta, tb, u0_iv, th_iv, ct_lo, ct_hi=None):
                     dist_odd = iv_min(dist_odd, iv_min(abs(ph_a - target), abs(ph_b - target)))
             d_ang = iv.mpf(1) if dist_odd.a >= (PI / 2).b else (iv.sin(dist_odd) if dist_odd.a > mp.mpf('0.03') else iv.mpf(0))
             d_min = iv.mpf(max((1 - r_f_ub).a, d_ang.a))
-            assert d_min.a > mp.mpf('0.005'), f"W2 inside d_min={d_min} at u={ua}..{ub}"
+            if not (d_min.a > mp.mpf('0.005')):
+                raise CurvDomainExceeded(f"W2 inside d_min={d_min} at u={ua}..{ub}")
             eL2 += (r_f_ub / d_min) * dz_e * W2_abs * du
             eW2 += (r_f_ub / d_min) * rel_W2 * W2_abs * du
             m3_int += (r_f_ub / d_min) * (1 + rel_W2) * W2_abs * du
@@ -1179,7 +1196,7 @@ def _eval_peak_curv_single_iv(ta, tb, u0_iv, th_iv, ct_lo, ct_hi=None):
             x_lo = tau_lo * (au_lo ** 2 - u0_hi ** 2)
             r_ub = iv.exp(-x_lo); r_iv = iv.exp(-tau_iv * (u_iv ** 2 - u0_iv ** 2))
             ph_iv = PI + 2 * PI * u_iv + th_iv
-            lr, li = log1p_polar(r_iv, ph_iv, r_ub)
+            lr, li = log1p_polar(r_iv, ph_iv, r_ub, domain_exc=CurvDomainExceeded)
             pr, _ = cmul(lr, li, w2r, w2i)
             i2_re += pr * du
             x_f_lo = G['c_re5'] * tau_lo * (au_lo ** 2 - u0_hi ** 2)
@@ -1197,13 +1214,15 @@ def _eval_peak_curv_single_iv(ta, tb, u0_iv, th_iv, ct_lo, ct_hi=None):
                     dist_odd = iv_min(dist_odd, iv_min(abs(ph_a - target), abs(ph_b - target)))
             d_ang = iv.mpf(1) if dist_odd.a >= (PI / 2).b else (iv.sin(dist_odd) if dist_odd.a > mp.mpf('0.03') else iv.mpf(0))
             d_min = iv.mpf(max((1 - r_f_ub).a, d_ang.a))
-            assert d_min.a > mp.mpf('0.005'), f"W2 outside d_min={d_min} at u={ua}..{ub}"
+            if not (d_min.a > mp.mpf('0.005')):
+                raise CurvDomainExceeded(f"W2 outside d_min={d_min} at u={ua}..{ub}")
             eL2 += (r_f_ub / d_min) * dz_e * W2_abs * du
             eW2 += (r_f_ub / d_min) * rel_W2 * W2_abs * du
             m3_int += (r_f_ub / d_min) * (1 + rel_W2) * W2_abs * du
         else:
             dist_s = PI - iv_max_hi(iv_abs_hi(ap), iv_abs_hi(am)) - iv.mpf('0.08')
-            assert dist_s.a > mp.mpf('0.03')
+            if not (dist_s.a > mp.mpf('0.03')):
+                raise CurvDomainExceeded(f"W2 straddle dist_s={dist_s}")
             d_min = iv.sin(iv_min(dist_s, iv.mpf('1.5')))
             # Include BOTH finite-n and skipped parabola L1*W2 in eW2 ((2 + rel_W2), #106 fix #4!):
             eW2 += (1 / d_min) * W2_abs * (2 + rel_W2) * du
@@ -1249,8 +1268,8 @@ def certify_E_pk_optimal(ta, tb, u0_iv, ct_lo, th_core, ct_hi=None):
     # Certify lam_* in [0.05, 3.00] on this box (justifying Pigeonhole-Annulus Lemma!):
     log_inv_lam_hi = G['te_hi'] * tb * iv.mpf(max(mp.mpf(0), (iv.mpf('0.25') - u0_lo ** 2).b))
     log_lam_hi     = G['te_hi'] * tb * iv.mpf(max(mp.mpf(0), (u0_hi ** 2 - iv.mpf('0.25')).b))
-    assert log_inv_lam_hi.b < iv.log(iv.mpf(20)).a, f"lam_* too small: exp(-{log_inv_lam_hi})"
-    assert log_lam_hi.b < iv.log(iv.mpf(3)).a, f"lam_* too large: exp(+{log_lam_hi})"
+    _check((log_inv_lam_hi.b < iv.log(iv.mpf(20)).a), (f"lam_* too small: exp(-{log_inv_lam_hi})"))
+    _check((log_lam_hi.b < iv.log(iv.mpf(3)).a), (f"lam_* too large: exp(+{log_lam_hi})"))
 
     E_higher = cert_E_higher_D1(G, u0_lo, u0_hi, Del0_hi, ct_lo / tb, ct_lo * ta, ct_lo)
     E_line_val = E_higher + NB_err_D + Y_big_err_D
@@ -1259,7 +1278,7 @@ def certify_E_pk_optimal(ta, tb, u0_iv, ct_lo, th_core, ct_hi=None):
     ad_lo = iv.mpf(abs(del_f).a)
     th_hit_lo = PI * (1 - 2 * ad_hi)
     Del_th = th_hit_lo - th_core
-    assert Del_th.a > mp.mpf('0.12'), f"Peak too close to hit: Del_th={Del_th}"
+    _check((Del_th.a > mp.mpf('0.12')), (f"Peak too close to hit: Del_th={Del_th}"))
     A = 2 * PI * (1 + Del0_hi)
     tau_iv = iv.mpf([ta.a, tb.b])
     K = G['c_rein'] * tau_iv
@@ -1270,7 +1289,7 @@ def certify_E_pk_optimal(ta, tb, u0_iv, ct_lo, th_core, ct_hi=None):
         disc_hi = iv.mpf(max(mp.mpf(0), (iv.mpf(B_q.b) ** 2 - 4 * iv.mpf(KC.a) * iv.mpf(A.a) * iv.mpf(dth.a)).b))
         d_lo = iv.mpf((2 * iv.mpf(A.a) * iv.mpf(dth.a) / (iv.mpf(B_q.b) + iv.sqrt(disc_hi))).a)
         d_c = iv.mpf(min(d_lo.a, u0_iv.a))
-        assert d_c.a > 0, f"d_c <= 0: {d_c}"
+        _check((d_c.a > 0), (f"d_c <= 0: {d_c}"))
         y_p_lo = iv.mpf((iv.mpf(K.a) * (2 * iv.mpf(u0_iv.a) * d_c - d_c ** 2) / iv.mpf(A.b)).a)
         return 2 * PI * ct_lo * y_p_lo
     def exp_out_for_dist(dth):
@@ -1278,7 +1297,7 @@ def certify_E_pk_optimal(ta, tb, u0_iv, ct_lo, th_core, ct_hi=None):
     def exp_for_dist(dth):
         return iv_min(exp_in_for_dist(dth), exp_out_for_dist(dth))
     exp_pole = exp_for_dist(Del_th)
-    assert exp_pole.a > mp.mpf('1.5'), f"exp_pole too small: {float(exp_pole.a)}"
+    _check((exp_pole.a > mp.mpf('1.5')), (f"exp_pole too small: {float(exp_pole.a)}"))
     # All 4 m = 1 boundary poles (2 inner y>0 + 2 outer y<0) with distances >= (th_hit-t, th_hit, pi-t, pi)! (#77 fix 2b!)
     def E_pk_at_th(th_hi, ct_val):
         sc = ct_val / ct_lo
@@ -1319,7 +1338,7 @@ def certify_E_pk_optimal(ta, tb, u0_iv, ct_lo, th_core, ct_hi=None):
 # MASTER BOX CERTIFIER FOR CASE G3-D
 # ==============================================================================
 def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, exact_saddle=False):
-    assert u0_iv.b <= mp.mpf('0.52'), f"box u0 > 0.52: {u0_iv}"
+    _check((u0_iv.b <= mp.mpf('0.52')), (f"box u0 > 0.52: {u0_iv}"))
     th_core = iv.mpf(str(th_core_val))
 
     vl_drops = []
@@ -1368,7 +1387,7 @@ def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, 
             tj = iv.mpf([(dt_pka * j).a, (dt_pka * (j + 1)).b])
             try:
                 nReP2, M3_j, _, _ = eval_peak_curv_iv(ta, tb, u0_iv, tj, ct_lo, ct_hi=ct_hi)
-            except AssertionError:
+            except CurvDomainExceeded:
                 break
             if nReP2.a <= 0:
                 break
@@ -1392,7 +1411,7 @@ def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, 
                 # Intersect rigorously with W1 bounds on bin k:
                 D_lo_arr[k] = iv.mpf(max(D_lo_arr[k].a, p_lo.a))
                 D_hi_arr[k] = iv.mpf(min(D_hi_arr[k].b, p_hi_next.b))
-                assert D_lo_arr[k].a <= D_hi_arr[k].b, f"curv/W1 drop intersection empty on bin {k}: [{D_lo_arr[k].a}, {D_hi_arr[k].b}]"
+                _check((D_lo_arr[k].a <= D_hi_arr[k].b), (f"curv/W1 drop intersection empty on bin {k}: [{D_lo_arr[k].a}, {D_hi_arr[k].b}]"))
                 Phi_arr[k] = iv_min_hi(Phi_arr[k], g1_abs_hi * tk_b + im_next)
                 p_lo = p_lo_next; p_hi = p_hi_next; im_c = im_next
         min_rat = mp.mpf('1e9'); worst_ct = float(ct_lo.a); worst_diag = None
@@ -1403,7 +1422,7 @@ def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, 
             cb = ct_lo * (r_geo ** (m + 1)) if m < N_ct - 1 else ct_hi
             pk_re = iv.mpf(0); pk_abs = iv.mpf(0)
             for k in range(N_tot):
-                assert D_lo_arr[k].a >= 0, f"{label} negative D_lo_arr[{k}]={D_lo_arr[k]}"
+                _check((D_lo_arr[k].a >= 0), (f"{label} negative D_lo_arr[{k}]={D_lo_arr[k]}"))
                 E_k = E_pk_at(h * (k + 1), ca)
                 phi_k = E_k + cb * Phi_arr[k]
                 e_hi = iv.exp(E_k) * iv.exp(-ca * D_lo_arr[k])
@@ -1418,7 +1437,7 @@ def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, 
                     pk_re -= iv.mpf(e_hi.b) * h
             vl_abs = iv.mpf(0)
             for tja, tjb, dth, dr_lo in vl_drops:
-                assert dr_lo.a >= 0, f"{label} negative valley drop dr_lo={dr_lo}"
+                _check((dr_lo.a >= 0), (f"{label} negative valley drop dr_lo={dr_lo}"))
                 vl_abs += V_bin_at(tja, tjb, ca) * dth * iv.exp(-ca * dr_lo)
             rat_m = (pk_re - vl_abs) / (pk_abs + vl_abs) - E_cubic_G3_sub
             if rat_m.a < min_rat:
@@ -1428,7 +1447,7 @@ def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, 
         print(f"  [{label:30s}] ct=[{float(ct_lo.a):4.0f},{float(ct_hi.b):4.0f}] | errW1<={float(max_pert):.4f} | E_pk<={float(E_pk.b):.4f} (ep={float(exp_pole.a):.2f}) V<={float(V_safe_box.b):.2f} | min_vl={min_dr:.4f} | rat>={float(min_rat):+.4f} (worst ct={worst_ct:.1f})", flush=True)
         if float(min_rat) <= 0.05:
             print(f"    DIAG: pk_re={worst_diag[0]:+.4f} pk_abs={worst_diag[1]:.4f} vl_abs={worst_diag[2]:.4f} g1=[{worst_diag[3]:+.4f},{worst_diag[4]:+.4f}]", flush=True)
-        assert float(min_rat) > 0.05, f"FAILED {label}: min_rat = {float(min_rat)}"
+        _check((float(min_rat) > 0.05), (f"FAILED {label}: min_rat = {float(min_rat)}"))
         return float(min_rat)
 
     # UNBOUNDED TIER B (ct in [ct_lo, inf), exact saddle g1_max_iv == 0, pure O(th^3) phase!):
@@ -1438,7 +1457,7 @@ def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, 
         tj = iv.mpf([(dt_pk * j).a, (dt_pk * (j + 1)).b])
         nReP2, M3_j, H_f, pert_rel = eval_peak_curv_iv(ta, tb, u0_iv, tj, ct_lo)
         if H_f_ref is None: H_f_ref = H_f
-        assert nReP2.a > 0, f"{label} non-positive peak curv on bin {j}: {nReP2}"
+        _check((nReP2.a > 0), (f"{label} non-positive peak curv on bin {j}: {nReP2}"))
         c_lo_list.append(iv.mpf(nReP2.a))
         c_hi_list.append(iv.mpf(nReP2.b))
         m3_hi_list.append(iv.mpf(M3_j.b))
@@ -1465,7 +1484,7 @@ def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, 
 
     min_rat = mp.mpf('1e9'); worst_ct = float(ct_lo.a)
     dr_vl_min = iv.mpf(min(dr.a for _, _, _, dr in vl_drops))
-    assert dr_vl_min.a > 0, f"{label} non-positive valley drop: {dr_vl_min}"
+    _check((dr_vl_min.a > 0), (f"{label} non-positive valley drop: {dr_vl_min}"))
     ct_cap = iv.mpf(max((ct_lo * iv.mpf('1.1')).b, (iv.mpf('30.0') / iv.mpf(H_f_ref.a)).b, (iv.mpf('1.0') / dr_vl_min).b))
     if ct_lo.a < ct_cap.b:
         N_ct = 32
@@ -1495,12 +1514,12 @@ def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, 
             if rat_m.a < min_rat:
                 min_rat = rat_m.a; worst_ct = float(ca.a)
 
-    assert g1_max_iv.b == 0
+    _check(g1_max_iv.b == 0)
     c_lo_all = iv.mpf(min(x.a for x in c_lo_list))
     c_hi_all = iv.mpf(max(x.b for x in c_hi_list))
     m3_all   = iv.mpf(max(x.b for x in m3_hi_list))
     Z_c = iv.mpf('1.55') / iv.sqrt(c_lo_all)
-    assert (Z_c / iv.sqrt(ct_cap)).b <= th_core.a
+    _check((Z_c / iv.sqrt(ct_cap)).b <= th_core.a)
     N_z = 40; dz = Z_c / N_z; L_pk = iv.mpf(0)
     for i in range(N_z):
         z_iv = iv.mpf([(dz * i).a, (dz * (i + 1)).b])
@@ -1510,7 +1529,7 @@ def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, 
         else:
             L_pk -= iv.exp(E_pk) * iv.mpf((iv.exp(-iv.mpf('0.5') * c_lo_all * (z_iv ** 2))).b) * dz
     U_pt = iv.exp(E_pk) * iv.exp(-iv.mpf('0.5') * c_lo_all * (Z_c ** 2)) / (c_lo_all * Z_c)
-    assert ct_cap.a > (1 / (2 * dr_vl_min)).b
+    _check(ct_cap.a > (1 / (2 * dr_vl_min)).b)
     U_vl = V_safe_box * (PI - th_core) * iv.sqrt(ct_cap) * iv.exp(-ct_cap * dr_vl_min)
     U_tot = iv.exp(E_pk) * iv.sqrt(PI / (2 * c_lo_all)) + U_vl
     rat_inf = (L_pk - U_pt - U_vl) / U_tot - E_cubic_G3_sub
@@ -1519,7 +1538,7 @@ def certify_G3D_box(ta, tb, u0_iv, ct_lo, ct_hi, g1_max_iv, th_core_val, label, 
 
     min_dr = min(float(dr.a) for _, _, _, dr in vl_drops)
     print(f"  [{label:30s}] ct>={float(ct_lo.a):5.1f} | pert<={float(max_pert):.3f} | E_pk<={float(E_pk.b):.4f} (ep={float(exp_pole.a):.2f}) V<={float(V_safe_box.b):.2f} | min_vl={min_dr:.4f} | rat>={float(min_rat):+.4f} (worst ct={worst_ct:.1f})", flush=True)
-    assert float(min_rat) > 0.05, f"FAILED {label}: min_rat = {float(min_rat)}"
+    _check((float(min_rat) > 0.05), (f"FAILED {label}: min_rat = {float(min_rat)}"))
     return float(min_rat)
 
 # ==============================================================================
@@ -1535,9 +1554,9 @@ def CW3_free_D1(G, c_min, Del0_u, T_loc):
 def far_T5_helpers_D1(G, c_min, Del0_u):
     """Exact T(u) > 0.05 far-tail helpers for D = +-1 (#106 fix #5a!)."""
     n_lo = iv.mpf(max(N_G3_D.a, G['n_min'].a))
-    assert (2 / iv.log(iv.mpf('1.05') / (1 + G['T_in']))).b < n_lo.a
+    _check((2 / iv.log(iv.mpf('1.05') / (1 + G['T_in']))).b < n_lo.a)
     far_r5 = n_lo * (((1 + G['T_in']) / iv.mpf('1.05')) ** (n_lo / 2))
-    assert far_r5.b < mp.mpf('1e-6')
+    _check(far_r5.b < mp.mpf('1e-6'))
     Q_T5 = G['thc_1ms'] / (iv.sqrt(iv.mpf('0.05')) * (1 - 1 / c_min) * iv.cos(G['th_m'] / 2))
     C_W3_T5 = (15 * ((2 * G['te_hi']) ** 3) * (Q_T5 ** 2)
                + 40 * ((2 * G['te_hi']) ** 2) * Q_T5 * G['thc_1ms']
@@ -1570,7 +1589,7 @@ def exact_R3_W3_D1(G, ta, tb, u_max, ct_min, Del0):
     far_r5, C_W3_T5 = far_T5_helpers_D1(G, ct_min, Del0)
     far_R3 = ((PI ** 2) / 6) * far_r5 * C_W3_T5 * (2 * (PI ** 2)) / ((2 * PI * d_lo) ** 4)
     L = iv.mpf('4.0')
-    assert (G['gam'] * (L ** 2)).b <= mp.mpf('0.05') and (L * G['thc_hi']).b <= mp.mpf('0.080')
+    _check((G['gam'] * (L ** 2)).b <= mp.mpf('0.05') and (L * G['thc_hi']).b <= mp.mpf('0.080'))
     mv = mp.mpf(0)
     for m in range(4):
         t1 = ta + (tb - ta) * m / 4; t2 = ta + (tb - ta) * (m + 1) / 4
@@ -1591,7 +1610,7 @@ def exact_R3_W3_D1(G, ta, tb, u_max, ct_min, Del0):
 
 def curv_W3_small_u_iv(ta, tb, u_max, ct_lo, th_factor_pi=iv.mpf(2), R3_pre=None):
     """50-digit iv enclosure [c_lo, c_hi] of -Re Psi_fin''(th) / (tau/(2*pi^2)) on u0 in [0, u_max], |th| <= th_factor_pi*pi*u0."""
-    assert u_max.b <= mp.mpf('0.52'), f"curv_W3 u_max > 0.52: {u_max}"
+    _check((u_max.b <= mp.mpf('0.52')), (f"curv_W3 u_max > 0.52: {u_max}"))
     G, c_min, r0ck2, Del0 = make_params(ta, tb, ct_lo)
     R3 = exact_R3_W3_D1(G, ta, tb, u_max, ct_lo, Del0) if R3_pre is None else R3_pre
     p_lo = mp.mpf('10'); p_hi = mp.mpf('0')
@@ -1629,28 +1648,28 @@ def cauchy_horiz_saddle_iv(G, ta, tb, ct_lo, Del0):
     a_s_hi = G['te_hi'] * (1 + dw) / ((1 - dw) ** 2)
     exp_lo = (PI ** 2) * ((1 - Del0) ** 2) / (a_s_hi * tb)
     exp_hi = (PI ** 2) * ((1 + Del0) ** 2) / (a_s_lo * ta)
-    assert (PI * (1 + Del0) / (a_s_lo * ta)).b < (iv.mpf('0.5') * G['y_br']).a
+    _check((PI * (1 + Del0) / (a_s_lo * ta)).b < (iv.mpf('0.5') * G['y_br']).a)
     X_s = iv.mpf('2.0')
     kap_hi = tb / ct_lo
     phi_s_max = (iv.mpf(4) / 3) * a_s_hi * ((kap_hi / iv.sqrt(ta)) / (2 * PI * G['S'] * iv.cos(G['al']) * (1 - dw))) * (X_s ** 3)
-    assert phi_s_max.b < mp.mpf('0.35')
+    _check(phi_s_max.b < mp.mpf('0.35'))
     I1_core = iv.mpf(0); dt_s = X_s / 40
     for j in range(40): I1_core += 2 * iv.exp(-a_s_hi * ((dt_s * (j + 1)) ** 2)) * dt_s
     c_re5_s = a_s_lo * (G['c_re5'] / G['te_lo'])
     # Rigorous far-x tail where T_s(x) > 0.05 (|x| <= L_n = n/(2c) <= n/2): bounded by n_min * (1.05)^(-n_min/2)!
     n_lo = iv.mpf(max(N_G3_D.a, G['n_min'].a))
     far_s_err = n_lo * (iv.mpf('1.05') ** (-n_lo / 2))
-    assert far_s_err.b < mp.mpf('1e-8')
+    _check(far_s_err.b < mp.mpf('1e-8'))
     I1_tail = 2 * iv.exp(-c_re5_s * (X_s ** 2)) / (2 * c_re5_s * X_s) + far_s_err
     c_I1_lo = (iv.cos(phi_s_max) * I1_core - I1_tail) / iv.sqrt(PI)
-    assert c_I1_lo.a > mp.mpf('0.70')
+    _check(c_I1_lo.a > mp.mpf('0.70'))
     I1_lo = c_I1_lo * iv.sqrt(PI / tb) * iv.exp(-exp_hi)
     I1_hi = (iv.sqrt(PI / (c_re5_s * ta)) + far_s_err) * iv.exp(-exp_lo)
     rho_I = (1 / (iv.sqrt(2 * c_re5_s) * c_I1_lo) + far_s_err) * iv.exp(-exp_lo) / (1 - iv.exp(-exp_lo))
-    assert rho_I.b < mp.mpf('0.5'), f"cauchy rho_I too large: {rho_I}"
+    _check((rho_I.b < mp.mpf('0.5')), (f"cauchy rho_I too large: {rho_I}"))
     c_v0_ratio = 2 * (1 + iv.mpf('0.5') * rho_I) / (1 - rho_I)
     rem_hi = (iv.sqrt(PI / (2 * c_re5_s * ta)) + far_s_err) * iv.exp(-2 * exp_lo) / (1 - iv.exp(-exp_lo))
-    assert (I1_lo - rem_hi).a > 0, f"cauchy I1_lo <= rem_hi: {I1_lo} vs {rem_hi}"
+    _check(((I1_lo - rem_hi).a > 0), (f"cauchy I1_lo <= rem_hi: {I1_lo} vs {rem_hi}"))
     res_err = Del0 / (1 - Del0)
     neg_g1_lo = I1_lo - rem_hi - res_err
     neg_g1_hi = I1_hi + rem_hi + res_err
@@ -1681,7 +1700,7 @@ def harmonic_u_star_bracket_iv(ta, tb, ct_lo, n_sub_t=4):
         t2 = iv.mpf((ta + (tb - ta) * (k + 1) / n_sub_t).b)
         G, _, _, Del0 = make_params(t1, t2, ct_lo)
         ng_lo, ng_hi, _, _ = cauchy_horiz_saddle_iv(G, t1, t2, ct_lo, Del0)
-        assert ng_lo.a > 0, f"cauchy ng_lo <= 0 on [{t1},{t2}]"
+        _check((ng_lo.a > 0), (f"cauchy ng_lo <= 0 on [{t1},{t2}]"))
         dv = iv.mpf('0.02')
         int_lo = iv.mpf(0); int_hi = iv.mpf(0)
         uL_k = None; uR_k = None
@@ -1693,7 +1712,7 @@ def harmonic_u_star_bracket_iv(ta, tb, ct_lo, n_sub_t=4):
             else:
                 nP2, _, _, _ = eval_peak_curv_iv(t1, t2, iv.mpf([va.a, vb.b]), iv.mpf(0), ct_lo)
                 curv_lo = iv.mpf(nP2.a); curv_hi = iv.mpf(nP2.b)
-            assert curv_lo.a > 0, f"non-positive curvature on v=[{va},{vb}]"
+            _check((curv_lo.a > 0), (f"non-positive curvature on v=[{va},{vb}]"))
             dz_lo = G['r_re0'] * t1 * (vb ** 2 - va ** 2)
             dz_hi = G['te_hi'] * t2 * (vb ** 2 - va ** 2)
             d_lo = curv_lo * dz_lo; d_hi = curv_hi * dz_hi
@@ -1705,7 +1724,7 @@ def harmonic_u_star_bracket_iv(ta, tb, ct_lo, n_sub_t=4):
                 rem = iv.mpf(max(mp.mpf(0), (ng_hi - (int_lo - d_lo)).b))
                 uR_k = iv.sqrt(va ** 2 + rem / (curv_lo * G['r_re0'] * t1))
                 break
-        assert uL_k is not None and uR_k is not None, f"harmonic bracket failed on [{t1},{t2}]"
+        _check((uL_k is not None and uR_k is not None), (f"harmonic bracket failed on [{t1},{t2}]"))
         if uL_k.a < uL_all: uL_all = uL_k.a
         if uR_k.b > uR_all: uR_all = uR_k.b
     return iv.mpf(uL_all), iv.mpf(uR_all)
@@ -1721,9 +1740,9 @@ def certify_G3D_harmonic_tail(ta, tb, ct_min, u_max, c_u, label):
     G, Del0, R3, rel_B1, mult_B2, c_lo, c_hi, K3 = curv_W3_small_u_iv(ta, tb, u_max, ct_min, th_factor_pi=f_core)
     # Separate universal curvature c_lo_buf valid on ALL |th| < th_hit (for the [th_use, th_hit] buffer!):
     _, _, _, _, _, c_lo_buf, _, _ = curv_W3_small_u_iv(ta, tb, u_max, ct_min, th_factor_pi=iv.mpf(2))
-    assert c_lo.a > mp.mpf('0.35') and c_lo_buf.a > mp.mpf('0.20'), f"{label} c_lo={c_lo}, c_lo_buf={c_lo_buf}"
+    _check((c_lo.a > mp.mpf('0.35') and c_lo_buf.a > mp.mpf('0.20')), (f"{label} c_lo={c_lo}, c_lo_buf={c_lo_buf}"))
     # Certify lam_* in [0.05, 3.00] (u_0 in [0, u_max] < 0.5 => lam_* <= 1, 1/lam_* <= exp(te_hi*tb/4)):
-    assert (G['te_hi'] * tb / 4).b < iv.log(iv.mpf(20)).a
+    _check((G['te_hi'] * tb / 4).b < iv.log(iv.mpf(20)).a)
     E_higher = cert_E_higher_D1(G, iv.mpf('0.001'), u_max, Del0, ct_min / tb, ct_tau, ct_min)
     V_BUMP = 4 * iv.exp(E_higher + NB_err_D + Y_big_err_D)
     ep_opp = solve_out_neg_E_D1(G, iv.mpf('0.0'), u_max, Del0, ct_min / tb, ct_tau, ct_min, PI)
@@ -1731,7 +1750,7 @@ def certify_G3D_harmonic_tail(ta, tb, ct_min, u_max, c_u, label):
     neg_g1_lo, neg_g1_hi, c_v0_ratio, exp_s_lo = cauchy_horiz_saddle_iv(G, ta, tb, ct_min, Del0)
     # Certify u_0^* <= u_max (hence g_{1,fin}(u_max) > 0 and g_{1,fin}(u_0) >= 0 ALWAYS, #96 fix #3!):
     u_star_ub = iv.sqrt(2 * (PI ** 2) * neg_g1_hi / (c_lo * G['r_re0'] * (ta ** 2)))
-    assert u_star_ub.b <= u_max.a, f"{label} u_star_ub={float(u_star_ub.b):.4f} > u_max={float(u_max.a):.4f}"
+    _check((u_star_ub.b <= u_max.a), (f"{label} u_star_ub={float(u_star_ub.b):.4f} > u_max={float(u_max.a):.4f}"))
     # Exact harmonicity misalignment (including exact D = -1 residue +Del0/(1-Del0) at u_0 = 0+!):
     sq_g1 = (c_hi * G['te_hi'] * (c_u ** 2)) / (iv.sqrt(2) * PI) + (iv.sqrt(2) * PI * G['C_D0'] * (tb ** iv.mpf('1.5'))) / ((1 - Del0) * iv.sqrt(ct_min))
     g1_mis = sq_g1 ** 2
@@ -1743,7 +1762,7 @@ def certify_G3D_harmonic_tail(ta, tb, ct_min, u_max, c_u, label):
     d_lam_th_ub = -(1 - (s_max ** 2) - 2 * Del0) + (1 + rel_B1) * (tb / (6 * PI)) + mult_B2 * ((tb ** 2) / (8 * (PI ** 2))) * (2 * u_max + iv.sqrt(PI / (G['c_re5'] * ta))) + far_W2_h
     res_drop_D = c_v0_ratio * (G['C_D0'] * (tb ** 2) / (1 - Del0)) / iv_min(ct_tau * (u_max ** 2), (c_u ** 2) * iv.sqrt(ct_min * (ta ** 2)) / (tb ** iv.mpf('1.5')))
     c_drop = (-d_lam_th_ub) * G['r_re0'] - c_v0_ratio * c_hi * G['te_hi'] * tb / (2 * (PI ** 2)) - res_drop_D
-    assert c_drop.a > mp.mpf('0.35'), f"{label} c_drop too small: {c_drop}"
+    _check((c_drop.a > mp.mpf('0.35')), (f"{label} c_drop too small: {c_drop}"))
     drop_floor = c_drop * ct_tau * (u_max ** 2)
     sqrt_drop  = c_drop * (c_u ** 2) * PI * iv.sqrt(2) / tb
     # All 4 m = 1 boundary poles at |th| <= f_core*pi*u_0 with exact angle-dependent ratio gamma = t/th_use:
@@ -1753,18 +1772,18 @@ def certify_G3D_harmonic_tail(ta, tb, ct_min, u_max, c_u, label):
         d_st1 = (2 * PI * u_max * (1 - Del0) - th_eff) / (2 * PI * (1 + Del0) + 2 * G['te_hi'] * tb * u_max)
         ep1 = G['c_rein'] * ct_tau * (2 * u_max * d_st1 - d_st1 ** 2) / (1 + Del0)
         rho = ((2 - f_eff) * PI - 2 * PI * Del0) / (2 * PI * (1 + Del0) + 2 * G['te_hi'] * tb * u_max)
-        assert rho.a > 0 and rho.b < 1
+        _check(rho.a > 0 and rho.b < 1)
         ep2 = G['c_rein'] * (2 * rho - rho ** 2) * (c_u ** 2) * iv.sqrt(ct_min * (ta ** 2)) / ((tb ** iv.mpf('1.5')) * (1 + Del0))
         return iv_min(ep1, ep2)
     ep1_out = solve_out_neg_E_D1(G, u_max, u_max, Del0, ct_min / tb, ct_tau, ct_min, PI - th_core_max)
-    assert (2 * PI * (1 + Del0) * (iv.sqrt(iv.mpf('1.65')) - 1) + iv.mpf('0.35')).b < ((1 / u_max - f_core) * PI).a
+    _check((2 * PI * (1 + Del0) * (iv.sqrt(iv.mpf('1.65')) - 1) + iv.mpf('0.35')).b < ((1 / u_max - f_core) * PI).a)
     ep2_out = G['c_re5'] * iv.mpf('0.65') * (c_u ** 2) * iv.sqrt(ct_min * (ta ** 2)) / ((tb ** iv.mpf('1.5')) * iv.mpf('1.02') * (1 + Del0))
     # Explicit 50-digit iv certification of ALL 3 constants (T_c5, 1.02, 0.35) + u*th_c <= 0.080 in ep2_out (#96 fix #4 + #106 fix #5!):
-    assert (G['gam'] * (u_max ** 2) * iv.mpf('1.65')).b < iv.mpf('0.05')
-    assert (iv.sqrt(iv.mpf('1.65')) * u_max * G['thc_hi']).b <= mp.mpf('0.080')
-    assert (1 + G['te_str'] * ep2_out / (4 * (PI ** 2) * (1 + Del0) * (ct_min / tb))).b <= mp.mpf('1.02')
-    assert (G['te_hi'] * iv.sqrt(iv.mpf('1.65')) * ep2_out / (PI * (ct_min / tb))
-            + G['te_str'] * (ep2_out ** 2) * (tb ** iv.mpf('1.75')) / (4 * (PI ** 2) * c_u * (ct_min ** iv.mpf('1.75')))).b <= mp.mpf('0.35')
+    _check((G['gam'] * (u_max ** 2) * iv.mpf('1.65')).b < iv.mpf('0.05'))
+    _check((iv.sqrt(iv.mpf('1.65')) * u_max * G['thc_hi']).b <= mp.mpf('0.080'))
+    _check((1 + G['te_str'] * ep2_out / (4 * (PI ** 2) * (1 + Del0) * (ct_min / tb))).b <= mp.mpf('1.02'))
+    _check((G['te_hi'] * iv.sqrt(iv.mpf('1.65')) * ep2_out / (PI * (ct_min / tb))
+            + G['te_str'] * (ep2_out ** 2) * (tb ** iv.mpf('1.75')) / (4 * (PI ** 2) * c_u * (ct_min ** iv.mpf('1.75')))).b <= mp.mpf('0.35'))
     ep_in_0 = ep_in_for_f(iv.mpf(0))
     ep_out = iv_min(ep1_out, ep2_out)
     def E_pk_at_gamma(g_iv):
@@ -1778,7 +1797,7 @@ def certify_G3D_harmonic_tail(ta, tb, ct_min, u_max, c_u, label):
     X_big = iv.mpf(max(iv.mpf('25.0').a, X_min.a))
     Z_c = iv.mpf('1.55')
     Z_core_big = iv_min(th_core_max * iv.sqrt(X_big), z_core_coeff * (X_big ** iv.mpf('0.25')))
-    assert Z_c.b <= Z_core_big.a, f"{label} Z_c > Z_core_big={Z_core_big}"
+    _check((Z_c.b <= Z_core_big.a), (f"{label} Z_c > Z_core_big={Z_core_big}"))
     E_pk_big = E_pk_at_gamma(Z_c / Z_core_big)
     N_z = 60; dz = Z_c / N_z; L_pk_big = iv.mpf(0)
     for i in range(N_z):
@@ -1790,7 +1809,7 @@ def certify_G3D_harmonic_tail(ta, tb, ct_min, u_max, c_u, label):
             L_pk_big -= iv.exp(E_pk_big) * iv.mpf((iv.exp(-iv.mpf('0.5') * c_lo * (z_iv ** 2))).b) * dz
     buf_tail_big = V_full * iv.exp(-iv.mpf('0.5') * c_lo_buf * (Z_core_big ** 2)) / (c_lo_buf * Z_core_big)
     U_pt_big = iv.exp(E_pk) * iv.exp(-iv.mpf('0.5') * c_lo * (Z_c ** 2)) / (c_lo * Z_c) + buf_tail_big
-    assert iv.sqrt(X_big).a > (1 / sqrt_drop).b
+    _check(iv.sqrt(X_big).a > (1 / sqrt_drop).b)
     U_vl_big = V_full * PI * iv.sqrt(X_big) * iv.exp(-sqrt_drop * iv.sqrt(X_big))
     U_tot_big = iv.exp(E_pk) * iv.sqrt(PI / (2 * c_lo)) + buf_tail_big + U_vl_big
     min_rat = ((L_pk_big - U_pt_big - U_vl_big) / U_tot_big - E_cubic_G3_sub).a
@@ -1822,7 +1841,7 @@ def certify_G3D_harmonic_tail(ta, tb, ct_min, u_max, c_u, label):
             if rat_b.a < min_rat:
                 min_rat = rat_b.a; worst_X = float(Xa.a)
     print(f"  [{label:30s}] ct>={float(ct_min.a):5.1f} | c=[{float(c_lo.a):.3f},{float(c_hi.b):.3f}] (buf>={float(c_lo_buf.a):.3f}) u*<={float(u_star_ub.b):.3f} | E_pk<={float(E_pk.b):.4f} V<={float(V_full.b):.2f} | rat>={float(min_rat):+.4f} (worst X={worst_X:.1f})", flush=True)
-    assert float(min_rat) > 0.05, f"FAILED {label}: min_rat = {float(min_rat)}"
+    _check((float(min_rat) > 0.05), (f"FAILED {label}: min_rat = {float(min_rat)}"))
     return float(min_rat)
 
 def find_ivt_bracket(ta, tb, ct_lo, u_guess, ct_hi=None, use_cauchy_uL=False):
@@ -1851,7 +1870,7 @@ def find_ivt_bracket(ta, tb, ct_lo, u_guess, ct_hi=None, use_cauchy_uL=False):
             gR = eval_g1_fin_iv(ta, tb, iv.mpf(str(round(uR_try, 3))), ct_lo, n_bins=nb_R, ct_hi=ct_hi)
         if gR.a > 0 and iv.mpf(str(round(uR_try, 3))).b < uR_iv.b:
             uR_iv = iv.mpf(str(round(uR_try, 3)))
-        assert uL_iv.a < uR_iv.b
+        _check(uL_iv.a < uR_iv.b)
         return iv.mpf([uL_iv.a, uR_iv.b]), float(uL_iv.a), float(uR_iv.b)
     uL = u_guess; uR = u_guess
     nb_use = 90 if tb.b <= mp.mpf('3.50') else (64 if tb.b <= mp.mpf('6.00') else 40)
@@ -1872,7 +1891,7 @@ def find_ivt_bracket(ta, tb, ct_lo, u_guess, ct_hi=None, use_cauchy_uL=False):
         gR = eval_g1_fin_iv(ta, tb, iv.mpf(str(round(uR, 3))), ct_lo, n_bins=nb_R, ct_hi=ct_hi)
     if gR.a <= 0:
         gR = eval_g1_fin_iv(ta, tb, iv.mpf(str(round(uR, 3))), ct_lo, n_bins=120, ct_hi=ct_hi)
-    assert gL.b < 0 and gR.a > 0, f"IVT failed on [{float(ta.a)},{float(tb.b)}] ct>={float(ct_lo.a)}: uL={uL:.3f} gL=[{float(gL.a):+.4f},{float(gL.b):+.4f}], uR={uR:.3f} gR=[{float(gR.a):+.4f},{float(gR.b):+.4f}]"
+    _check((gL.b < 0 and gR.a > 0), (f"IVT failed on [{float(ta.a)},{float(tb.b)}] ct>={float(ct_lo.a)}: uL={uL:.3f} gL=[{float(gL.a):+.4f},{float(gL.b):+.4f}], uR={uR:.3f} gR=[{float(gR.a):+.4f},{float(gR.b):+.4f}]"))
     return iv.mpf([iv.mpf(str(round(uL, 3))).a, iv.mpf(str(round(uR, 3))).b]), round(uL, 3), round(uR, 3)
 
 def certify_G3D_exact_subdiv(ta, tb, ct_lo, ct_hi, u_g, th_c_cap, label_prefix, max_du=0.018, use_cauchy_uL=False):
@@ -2121,7 +2140,7 @@ if __name__ == "__main__":
   for bname in ['D1', 'D2', 'D3']:
     if band_rats[bname]:
       m = min(band_rats[bname])
-      assert m > 0.05, f"Band {bname} min_rat={m} <= 0.05"
+      _check((m > 0.05), (f"Band {bname} min_rat={m} <= 0.05"))
       summary_parts.append(f"{bname} >= {m:+.4f}")
   print("\n==========================================================================")
   print(f"CASE G3-D (part={args.part}) 100% 50-DIGIT iv CERTIFIED!!")

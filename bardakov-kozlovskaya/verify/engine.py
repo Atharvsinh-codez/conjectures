@@ -72,6 +72,12 @@ from typing import Dict, List, Tuple
 import sympy as sp
 
 
+def _check(cond, msg=""):
+    if not cond:
+        raise SystemExit(f"VERIFICATION FAILED: {msg}" if msg else "VERIFICATION FAILED")
+
+
+
 # ---------------------------------------------------------------------------
 # 1. Exact Newton identities for p_n(x, y, z) = sum_{j=0}^n (-1)^j E_j(x, y) z^{n-j}
 # ---------------------------------------------------------------------------
@@ -129,7 +135,7 @@ def poly_mul_int(a: List[int], b: List[int]) -> List[int]:
         else:
             carry = 0
         res[i] = -val if neg else val
-    assert pc == 0 and carry == 0, "Kronecker bit-width overflow!"
+    _check((pc == 0 and carry == 0), ("Kronecker bit-width overflow!"))
     return res
 
 
@@ -167,7 +173,7 @@ def compute_E_table(n: int) -> List[List[int]]:
         # Exact division by j
         row = []
         for val in acc:
-            assert val % j == 0, f"Exact division failed at n={n}, j={j}"
+            _check((val % j == 0), (f"Exact division failed at n={n}, j={j}"))
             row.append(val // j)
         E.append(row)
     return E
@@ -195,7 +201,7 @@ def sym2_to_s1s2(coeffs: List[int]) -> List[int]:
             for r in range(deg_s1 + 1):
                 rem[q + r] -= cq * math.comb(deg_s1, r)
     # Verify exact zero remainder!
-    assert all(x == 0 for x in rem), "Input polynomial was not symmetric in (x, y)!"
+    _check((all(x == 0 for x in rem)), ("Input polynomial was not symmetric in (x, y)!"))
     return Q
 
 
@@ -290,18 +296,18 @@ def compute_elementary_coeffs(n: int) -> Dict[Tuple[int, int, int], int]:
             deg_h = new_deg
 
         # Subtract H from T and verify exact divisibility by e_3 = v * z (i.e. q=0 row and k=0 col are ALL ZERO!)
-        assert deg_h == d and len(H) == len(T)
+        _check(deg_h == d and len(H) == len(T))
         for q in range(len(T)):
             Tq = T[q]
             Hq = H[q]
             for k in range(len(Tq)):
                 Tq[k] -= Hq[k]
 
-        assert all(x == 0 for x in T[0]), f"Nonzero q=0 remainder at n={n}, c={c}!"
-        assert all(T[q][0] == 0 for q in range(len(T))), f"Nonzero k=0 remainder at n={n}, c={c}!"
+        _check((all(x == 0 for x in T[0])), (f"Nonzero q=0 remainder at n={n}, c={c}!"))
+        _check((all(T[q][0] == 0 for q in range(len(T)))), (f"Nonzero k=0 remainder at n={n}, c={c}!"))
 
         if d < 3:
-            assert all(x == 0 for row in T for x in row), f"Nonzero final remainder at n={n}!"
+            _check((all(x == 0 for row in T for x in row)), (f"Nonzero final remainder at n={n}!"))
             break
 
         # Divide by v * z: new_T[q][k] = T[q + 1][k + 1] for new degree d - 3!
@@ -331,14 +337,14 @@ def cross_verify_small_n():
         res_poly = sp.Poly(sp.resultant(u**n - x, (t + u)**n - ((-1)**n) * y, u), t)
         p_res = sp.Integer(0)
         for (deg_t,), coeff in res_poly.terms():
-            assert deg_t % n == 0
+            _check(deg_t % n == 0)
             p_res += coeff * z**(deg_t // n)
         p_res = sp.expand(p_res)
 
         # Method B: Our fast exact engine
         coeffs = compute_elementary_coeffs(n)
         p_eng = sp.expand(sum(val * (e1**a) * (e2**b) * (e3**c) for (a, b, c), val in coeffs.items()))
-        assert sp.expand(p_res - p_eng) == 0, f"Mismatch vs SymPy resultant at n={n}!"
+        _check((sp.expand(p_res - p_eng) == 0), (f"Mismatch vs SymPy resultant at n={n}!"))
 
         # Method C: Buchstaber-Kornev n x n circulant-type determinant (arXiv:2505.04296 Thm 4)
         # Diagonal: z + (-1)^{n+1} x + y; off-diag entry (i, j) (0-indexed):
@@ -370,7 +376,7 @@ def cross_verify_small_n():
                 else:
                     M[j + r - n, j] = -sgn_n * math.comb(n, r) * x
         p_det = sp.expand(M.det())
-        assert sp.expand(p_det - p_eng) == 0, f"Mismatch vs Buchstaber-Kornev det at n={n}!"
+        _check((sp.expand(p_det - p_eng) == 0), (f"Mismatch vs Buchstaber-Kornev det at n={n}!"))
         print(f"  n={n}: ALL 3 definitions (SymPy resultant, Buchstaber-Kornev {n}x{n} det, fast Newton engine) MATCH IDENTICALLY! ({len(coeffs)} coeffs)")
 
     # Print small even rows explicitly
@@ -400,7 +406,7 @@ def stress_test_even_n(max_n: int = 60):
         # Check c=0 formula: P_{2m}(e1, e2, 0) = (e1^2 - 4 e2)^m => c_{2m-2b, b, 0} = (-4)^b * C(m, b)
         for b in range(m + 1):
             a = n - 2 * b
-            assert coeffs[(a, b, 0)] == ((-4) ** b) * math.comb(m, b), f"c=0 formula mismatch at n={n}, b={b}"
+            _check((coeffs[(a, b, 0)] == ((-4) ** b) * math.comb(m, b)), (f"c=0 formula mismatch at n={n}, b={b}"))
 
         n_zeros = 0
         n_sign_bad = 0
@@ -428,6 +434,10 @@ def stress_test_even_n(max_n: int = 60):
     print(f"\nSUMMARY (even n = 2..{max_n}, total {total_coeffs} exact integer coefficients, {time.perf_counter()-t0:.2f}s):")
     print(f"  Zero coefficients found: {len(zero_hits)} {zero_hits[:5]}")
     print(f"  Sign-law (-1)^(b(c+1)+c) violations: {len(sign_violations)} {sign_violations[:5]}")
+    if zero_hits or sign_violations:
+        raise SystemExit(
+            f"VERIFICATION FAILED: even n=2..{max_n} had {len(zero_hits)} zeros and {len(sign_violations)} sign violations"
+        )
 
     print("\n=== 3. Exact small-n slices for pattern discovery (b=0 and c=1, 2) ===")
     for n in [2, 4, 6, 8, 10, 12]:

@@ -5,9 +5,16 @@ small-c closed-form extraction / divisibility / sign-margin diagnostics).
 """
 
 import math
+import os
 import sys
 import time
-sys.path.insert(0, r"d:\solving-conjectures\work\bardakov-kozlovskaya\verify")
+
+
+def _check(cond, msg=""):
+    if not cond:
+        raise SystemExit(f"VERIFICATION FAILED: {msg}" if msg else "VERIFICATION FAILED")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import engine as bk
 
 
@@ -23,9 +30,9 @@ def main():
         for (a, b, c), val in coeffs.items():
             if c == 0:
                 if b == 0:
-                    assert val == 1
+                    _check(val == 1)
                 else:
-                    assert val == 0, f"Unexpected nonzero at odd n={n}, c=0, b={b}"
+                    _check((val == 0), (f"Unexpected nonzero at odd n={n}, c=0, b={b}"))
             else:
                 exp_sgn = -1 if ((c * (b + 1)) % 2 == 1) else 1
                 if val == 0:
@@ -72,6 +79,7 @@ def main():
     print(f"\nSUMMARY even n=62..84 ({total_coeffs} coeffs, total elapsed {time.perf_counter()-t0:.2f}s):")
     print(f"  Zero hits: {len(zero_hits)} {zero_hits[:5]}")
     print(f"  Sign-law violations: {len(sign_bad)} {sign_bad[:5]}")
+    _check((not zero_hits and not sign_bad), (f"Even n=62..84 failed: zeros={len(zero_hits)}, sign_bad={len(sign_bad)}"))
 
     # 4. Also check 1 exact large spot check: n = 90 and n = 100!
     for n in [90, 100]:
@@ -80,6 +88,7 @@ def main():
         n_zeros = sum(1 for v in coeffs.values() if v == 0)
         n_sbad = sum(1 for (a, b, c), v in coeffs.items() if (1 if v > 0 else -1) != (-1 if ((b * (c + 1) + c) % 2 == 1) else 1))
         print(f"  SPOT CHECK n={n:3d}: {len(coeffs):4d} coeffs, zeros={n_zeros}, sign_fails={n_sbad} ({time.perf_counter()-tn:.2f}s)")
+        _check((n_zeros == 0 and n_sbad == 0), (f"Spot check failed at n={n}: zeros={n_zeros}, sign_fails={n_sbad}"))
 
 
 if __name__ == "__main__":

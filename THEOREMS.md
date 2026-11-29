@@ -9,7 +9,7 @@
 
 | Campaign | Upstream Target | Status | Flagship Results |
 |---|---|---|---|
-| **Part I: Multivalued Group Polynomials** | **Bardakov–Kozlovskaya Conjecture 3.3(2)** ([arXiv:2305.07261](https://arxiv.org/abs/2305.07261), [Issue #174](https://github.com/1337isnot1337/solved-conjectures/issues/174), [MathDB #358383](https://mathdb.com/p/358383/conjecture-on-coefficients-of-multivalued-group-polynomials)) | **✅ SOLVED & 100% VERIFIED** | **The Jadav Sign-Law & Real-Rootedness Theorem** (Thm 1.1) & **Corollary 1.2** (full resolution for all even $n = 2m \ge 2$), backed by 10/10 signed-off components. |
+| **Part I: Multivalued Group Polynomials** | **Bardakov–Kozlovskaya Conjecture 3.3(2)** ([arXiv:2305.07261](https://arxiv.org/abs/2305.07261), [Issue #174](https://github.com/1337isnot1337/solved-conjectures/issues/174), [MathDB #358383](https://mathdb.com/p/358383/conjecture-on-coefficients-of-multivalued-group-polynomials)) | **✅ SOLVED & 100% VERIFIED** | **Universal Sign Law and Slice Real-Rootedness Theorem** (Thm 1.1) & **Corollary 1.2** (full resolution for all even $n = 2m \ge 2$), backed by 10/10 signed-off components. |
 | **Part II: Jacobi–Stirling Polynomials & Real Stability** | **Gessel–Lin–Zeng Conjecture 15** ([arXiv:1201.0622](https://arxiv.org/abs/1201.0622), [Issue #84](https://github.com/1337isnot1337/solved-conjectures/issues/84)) | **OPEN** *(sharp obstructions & general theorems proved)* | **Jadav's Ma–Wang Sharpness Theorem**, **Jadav's Cubic Real-Stability Addition Theorem**, **Sharpest Quantitative Plücker Quad Theorem**, **Universal Cubic Wronskian Log-Concavity**, and exact disproofs of $B_{10}(x,y)$ stability & universal operator products. |
 
 ---
@@ -20,7 +20,7 @@ Full manuscript: [`bardakov-kozlovskaya/PROOF.md`](bardakov-kozlovskaya/PROOF.md
 
 ### I.1 Flagship Main Theorem & Resolution Corollary
 
-1. **Theorem BK-1.1 — The Jadav Sign-Law & Real-Rootedness Theorem** ([`PROOF.md` §1.2](bardakov-kozlovskaya/PROOF.md))  
+1. **Theorem BK-1.1 — Universal Sign Law and Slice Real-Rootedness Theorem** ([`PROOF.md` §1.2](bardakov-kozlovskaya/PROOF.md))  
    Let $n = 2m \ge 2$ be any even integer, and expand the $n$-valued Buchstaber–Novikov group polynomial as $p_{2m}(x, y, z) = \sum_{a+2b+3c=2m} c_{a,b,c}^{(2m)}\, e_1^a e_2^b e_3^c$.
    - **(Exact Universal Sign Law — ALL even $n = 2m \ge 2$):** Every admissible coefficient $c_{a,b,c}^{(2m)}$ is nonzero and satisfies
      $$\operatorname{sign}\!\bigl(c_{a,b,c}^{(2m)}\bigr) = (-1)^{b(c+1)+c} = (-1)^{b(a+1)+c} = \begin{cases} (-1)^b & \text{if } c \text{ is even,} \\ -1 & \text{if } c \text{ is odd.} \end{cases}$$

@@ -28,6 +28,12 @@ import time
 import mpmath as mp
 from mpmath import iv
 
+
+def _check(cond, msg=""):
+    if not cond:
+        raise SystemExit(f"VERIFICATION FAILED: {msg}" if msg else "VERIFICATION FAILED")
+
+
 t_start = time.time()
 mp.mp.dps = 50
 iv.dps = 50
@@ -55,14 +61,14 @@ def fmt(x, d=4): return mp.nstr(mp.mpf(x.b), d + 2) if hasattr(x, 'b') else f"{f
 M_z3 = 300
 z3_part = sum(ONE / (iv.mpf(m) ** 3) for m in range(1, M_z3 + 1))
 ZETA3 = z3_part + iv.mpf([(ONE / (TWO * (iv.mpf(M_z3 + 1) ** 2))).a, (ONE / (TWO * (iv.mpf(M_z3) ** 2))).b])
-assert ZETA3.a > mp.mpf('1.20205') and ZETA3.b < mp.mpf('1.20206')
+_check(ZETA3.a > mp.mpf('1.20205') and ZETA3.b < mp.mpf('1.20206'))
 
 # Rigorous 50-digit iv enclosure of Euler-Mascheroni gamma via H_100 - log(100) in [1/(200)-1/(12*100^2), 1/200]:
 # In fact for any N >= 1: H_N - log(N) - 1/(2N) <= gamma <= H_N - log(N) - 1/(2(N+1)) (elementary convexity)!
 H_100 = sum(ONE / iv.mpf(k) for k in range(1, 101))
 GAMMA_E = iv.mpf([(H_100 - iv.log(iv.mpf(100)) - ONE / iv.mpf(200)).a,
                   (H_100 - iv.log(iv.mpf(100)) - ONE / iv.mpf(202)).b])
-assert GAMMA_E.a > mp.mpf('0.5772') and GAMMA_E.b < mp.mpf('0.5773')
+_check(GAMMA_E.a > mp.mpf('0.5772') and GAMMA_E.b < mp.mpf('0.5773'))
 
 print("==========================================================================")
 print("  COMPLETE 50-DIGIT mpmath.iv CERTIFICATION OF PIECE G1 (MINOR ARCS)")
@@ -112,7 +118,7 @@ u_cut_sm = iv.mpf('0.70')
 eps_05 = iv.sqrt(t_05 / PI)
 c_num_sm = (t_05 ** 2 + ONE) * (iv.mpf(3) - t_05 ** 2)  # exact upper bound on (t^2+1)(3-t^2) for t in [0, 0.05] (increasing!)
 c_d1_sm = TWO * (ONE - t_05 ** 2)                        # exact lower bound on 2*(1 - t^2)
-assert c_num_sm.b < mp.mpf('3.00501') and c_d1_sm.a > mp.mpf('1.99499')
+_check(c_num_sm.b < mp.mpf('3.00501') and c_d1_sm.a > mp.mpf('1.99499'))
 
 def g_sm_v(v):
     return iv.mpf(8) * (iv_ub(c_num_sm) + v * v) / ((ONE + iv_lb(c_d1_sm) * v + v * v) * ((ONE - v) ** 2))
@@ -121,7 +127,7 @@ def g_sm_v(v):
 #   B'(1-v) - 2*B = (c_d - 2) + (2 - 3*c_d)*v - 4*v^2 < 0 (term-by-term since 2/3 < c_d < 2!),
 #   while A'*B*(1-v) = 2*v*B*(1-v) >= 0 and A > 0 => numerator A'*B*(1-v) - A*(B'(1-v) - 2*B) > 0!
 v_max_sm = u_cut_sm ** 2
-assert c_d1_sm.b < TWO.a and (iv.mpf(3) * c_d1_sm - TWO).a > 0
+_check(c_d1_sm.b < TWO.a and (iv.mpf(3) * c_d1_sm - TWO).a > 0)
 
 # Since g_sm is increasing on [0, 0.70] and eps <= eps_05 for all t <= 0.05, nu >= 1:
 #   - On |Z| <= Z_c = 5.54 (where eps_05 * Z_c < 0.70): g_sm(eps*Z) <= g_sm(eps_05*Z)!
@@ -130,8 +136,8 @@ assert c_d1_sm.b < TWO.a and (iv.mpf(3) * c_d1_sm - TWO).a > 0
 #     Note for z0 = 0.70/eps >= 0.70*sqrt(pi/t), z0*exp(-z0^2/2)/t^2 = c*t^{-5/2}*exp(-0.49*pi/(2t))
 #     is strictly increasing on t in (0, 0.05] because d/dt[log] = -2.5/t + 0.49*pi/(2*t^2) > 0 for t < 0.49*pi/5 = 0.307!
 Z_c_sm = iv.mpf('5.54')
-assert (eps_05 * Z_c_sm).b < u_cut_sm.a
-assert (iv.mpf('0.49') * PI / iv.mpf(5)).a > t_05.b
+_check((eps_05 * Z_c_sm).b < u_cut_sm.a)
+_check((iv.mpf('0.49') * PI / iv.mpf(5)).a > t_05.b)
 S_sm_in = ZERO
 N_sm = 110
 dZ_sm = Z_c_sm / iv.mpf(N_sm)
@@ -144,7 +150,7 @@ E_z2_554 = TWO * (Z_c_sm + ONE / Z_c_sm) * iv.exp(-HALF * (Z_c_sm ** 2)) / SQRT2
 z_tail_05 = u_cut_sm / eps_05
 E_z2_tail05 = TWO * (z_tail_05 + ONE / z_tail_05) * iv.exp(-HALF * (z_tail_05 ** 2)) / SQRT2PI
 C_small_t = iv_ub(S_sm_in + g_sm_v(v_max_sm) * E_z2_554 + (iv.mpf(14) / (t_05 ** 2)) * E_z2_tail05)
-assert C_small_t.b < mp.mpf('25.2')
+_check(C_small_t.b < mp.mpf('25.2'))
 
 # 1b. Analytic Integral Bound I_1(T) for large T >= 4 (used for H_D on t >= 5.0 AND D_0 on T >= 13.0):
 #   |D_0(T)| <= (2*I_1(T) + 2*T*e^{-T}) / T^2,
@@ -155,7 +161,7 @@ assert C_small_t.b < mp.mpf('25.2')
 #     - [s_cut, 0.5*T]: <= int_{s_cut}^inf s^2 e^{-3s/4} ds (independent of T!)
 #     - [0.5*T, T]: <= 2*T*e^{-0.25*T} (strictly decreasing for T >= 4!)
 def I1_ub_iv(T0_iv, nbins=300):
-    assert T0_iv.a >= mp.mpf(4)
+    _check(T0_iv.a >= mp.mpf(4))
     sc = iv.mpf(min(mp.mpf('16.0'), (iv.mpf('0.45') * T0_iv).a))
     ds = sc / iv.mpf(nbins)
     s_tot = ZERO
@@ -170,11 +176,11 @@ def I1_ub_iv(T0_iv, nbins=300):
 
 T_12 = iv.mpf(12) * PI
 C_large_t = iv_ub(iv.mpf(4) * (I1_ub_iv(T_12, nbins=400) + T_12 * iv.exp(-T_12)))
-assert C_large_t.b < mp.mpf('8.50')
+_check(C_large_t.b < mp.mpf('8.50'))
 
 C_D0_30 = iv_ub(TWO * I1_ub_iv(iv.mpf(30), nbins=300) + iv.mpf(60) * iv.exp(-iv.mpf(30)))
 C_D0_13 = iv_ub(TWO * I1_ub_iv(iv.mpf(13), nbins=300) + iv.mpf(26) * iv.exp(-iv.mpf(13)))
-assert C_D0_30.b < mp.mpf('4.40') and C_D0_13.b < mp.mpf('8.00')
+_check(C_D0_30.b < mp.mpf('4.40') and C_D0_13.b < mp.mpf('8.00'))
 
 # 1c. Compact Middle Region t in [0.05, 5.0] via Centered-Form eval_g_master + EXACT precomputed Gaussian weights!
 Z_edges = ([iv.mpf(k) * iv.mpf('0.05') for k in range(0, 60)]           # [0, 3.0] step 0.05 (60 bins)
@@ -192,7 +198,7 @@ for k in range(len(Z_edges) - 1):
 Z_MAX = iv.mpf('7.0')
 E_z2_tail7 = TWO * (Z_MAX + ONE / Z_MAX) * iv.exp(-HALF * (Z_MAX ** 2)) / SQRT2PI
 tail_14 = iv_ub(iv.mpf(14) * E_z2_tail7)
-assert tail_14.b < mp.mpf('2e-9')
+_check(tail_14.b < mp.mpf('2e-9'))
 
 def eval_g_master(t_iv, eps_iv):
     tm = HALF * (iv_lb(t_iv) + iv_ub(t_iv))
@@ -307,7 +313,7 @@ print(f"  Small-t (t <= 0.05): H_D(t) <= {fmt(C_small_t)} * t^2", flush=True)
 print(f"  Large-t (t >= 12.0): H_D(t) <= {fmt(C_large_t)} / t^2;  global sup u^2*H_D(u) <= {fmt(U2H_global_iv)}", flush=True)
 print(f"  Global peak H_D(t) <= {fmt(H_pk_iv)};  max_{{t >= 1.50}} H_D(t) <= {fmt(H_ge150_iv)}", flush=True)
 print(f"  Certified D_0 tails: C_D0(T>=30) <= {fmt(C_D0_30)}, C_D0(T>=13) <= {fmt(C_D0_13)}", flush=True)
-assert H_pk_iv.b < mp.mpf('3.25') and H_ge150_iv.b < mp.mpf('0.70')
+_check(H_pk_iv.b < mp.mpf('3.25') and H_ge150_iv.b < mp.mpf('0.70'))
 
 # Precompute exact 50-digit mpf arrays for O(1)/microsecond lookups (ZERO iv division inside H_ub_iv/tH_ub_iv!):
 T_12_VAL = iv.mpf(12)
@@ -390,7 +396,7 @@ def tH_ub_iv(ta, tb):
 # Hygiene self-test: verify exact-edge point intervals NEVER return 0!
 for _edge_s in ['0.05', '0.5', '1.5', '2.5', '7.5', '12.0']:
     _ev = iv.mpf(_edge_s)
-    assert H_ub_iv(_ev, _ev).a > 0 and tH_ub_iv(_ev, _ev).a > 0
+    _check(H_ub_iv(_ev, _ev).a > 0 and tH_ub_iv(_ev, _ev).a > 0)
 
 def H2_sup_iv(tmax_iv):
     """Certified 50-digit iv upper bound on sup_{y in (0, 1]} y^2 * H_D(y * tmax) for ANY tmax <= tmax_iv.b!"""
@@ -519,7 +525,7 @@ INV_EPS_G3 = iv_ub(ONE / EPS_G3)
 H_34 = sum(ONE / iv.mpf(u) for u in range(1, 35))
 C_gap_35 = H_34 - TWO * GAMMA_E - ONE / iv.mpf(36)
 C_semi_tail_35 = iv_ub(TWO * iv.exp(-(ONE + HALF * C_gap_35)) + ONE / iv.mpf(34))
-assert C_semi_tail_35.b < mp.mpf('0.200')
+_check(C_semi_tail_35.b < mp.mpf('0.200'))
 
 # Certified sum_{v=7}^inf (1/v^2 + 1/(v+1)^2) = 1/49 + 2*sum_{v>=8} 1/v^2 <= 1/49 + 2/7:
 W_rest_v_tail7 = iv_ub(ONE / iv.mpf(49) + TWO / iv.mpf(7))
@@ -537,7 +543,7 @@ def S_q_ub_iv(d_int, Xa, Xb):
         l_iv = iv.mpf(l)
         s += (d_iv / (TWO * l_iv)) * D0_ub_iv(l_iv * Ta, l_iv * Tb)
     # Tail l >= 30: l*Ta >= 30*0.44 = 13.2 > 13.0 -> use certified C_D0_13!
-    assert (iv.mpf(30) * Ta).a >= mp.mpf(13)
+    _check((iv.mpf(30) * Ta).a >= mp.mpf(13))
     s += (d_iv / TWO) * (C_D0_13 / (Ta ** 2)) / (TWO * iv.mpf(29) * iv.mpf(29))
     return iv_ub(s)
 
@@ -733,7 +739,7 @@ def semi_rest_large_a_iv(a_min_int, tb, high_kap=False, Dk_int=1, qk_int=1, t_se
     Dk_iv = iv.mpf(Dk_int)
     qk_iv = iv.mpf(qk_int)
     # Note (2*(log(a) + gamma) + 1/a)/a is strictly decreasing for a >= 3!
-    assert a_min_int >= 9
+    _check(a_min_int >= 9)
     semi_wt = (TWO * (iv.log(a_iv) + GAMMA_E) + ONE / a_iv) / a_iv + (PI * PI) / iv.mpf(6)
     h_semi = H_pk_iv if t_semi_hi_iv is None else H_ub_iv(ZERO, t_semi_hi_iv)
     ss = Cpk_iv * (semi_wt / Dk_iv) * h_semi
@@ -831,7 +837,7 @@ for i in range(len(H_env_iv)):
     C_quad_pref_iv.append(C_quad_iv)
 C_quad_iv = iv_max_ub(C_quad_iv, C_large_t / (T_12_VAL ** 4))
 print(f"  Certified global quadratic envelope: H_D(t) <= {fmt(C_quad_iv)} * t^2 for ALL t > 0!", flush=True)
-assert C_quad_iv.b < mp.mpf('27.0'), f"C_quad_iv = {fmt(C_quad_iv)}"
+_check((C_quad_iv.b < mp.mpf('27.0')), (f"C_quad_iv = {fmt(C_quad_iv)}"))
 
 def C_quad_pref_ub(tb_iv):
     """Certified 50-digit iv upper bound on sup_{0 < t <= tb_iv.b} H_D(t) / t^2."""
@@ -890,14 +896,14 @@ C_Phi_quad = iv_ub(iv.mpf(3) * C0_iv * C_quad_iv + Cpk_iv * C_quad_iv * (TWO * (
 def Phi_level_ub_iv(A_iv):
     if A_iv.b <= 0:
         return ZERO
-    assert A_iv.b <= mp.mpf(3), f"Phi_level_ub called with A = {fmt(A_iv)} > 3.0"
+    _check((A_iv.b <= mp.mpf(3)), (f"Phi_level_ub called with A = {fmt(A_iv)} > 3.0"))
     b_quad = C_Phi_quad * (A_iv ** 2)
     idx = min(N_Phi, int(mp.floor(mp.mpf((A_iv / dA_Phi).b))) + 1)
     return iv_min_ub(b_quad, Phi_tab_iv[idx])
 
 # Certified exact 50-digit iv upper bounds for sum_{u=u1}^{a-1} a/((a-u)u^2) (ALL a >= a_min > u1 >= 2):
 def C_semi_tail_iv(u1_int, a_min_int):
-    assert u1_int >= 2 and a_min_int > u1_int
+    _check(u1_int >= 2 and a_min_int > u1_int)
     H_prev = sum(ONE / iv.mpf(u) for u in range(1, u1_int))
     C_gap = H_prev - TWO * GAMMA_E
     x_star = iv.exp(ONE + HALF * C_gap)
@@ -916,7 +922,7 @@ for _a in range(2, 21):
     C_semi_sum_max = iv_max_ub(C_semi_sum_max, _s)
 _a21 = iv.mpf(21)
 C_semi_sum_max = iv_max_ub(C_semi_sum_max, (TWO * (iv.log(_a21) + GAMMA_E) + ONE / _a21) / _a21 + (PI * PI) / iv.mpf(6))
-assert C_semi_sum_max.b < mp.mpf('2.6'), f"C_semi_sum_max = {fmt(C_semi_sum_max)}"
+_check((C_semi_sum_max.b < mp.mpf('2.6')), (f"C_semi_sum_max = {fmt(C_semi_sum_max)}"))
 
 C_rest_sum_max = ZERO
 _Ha = ZERO
@@ -925,7 +931,7 @@ for _a in range(1, 10):
     C_rest_sum_max = iv_max_ub(C_rest_sum_max, (iv.mpf(_a + 1) * _Ha) / iv.mpf(_a * _a))
 _a10 = iv.mpf(10)
 C_rest_sum_max = iv_max_ub(C_rest_sum_max, (iv.mpf(11) * (iv.log(_a10) + GAMMA_E + ONE / iv.mpf(20))) / iv.mpf(100))
-assert C_rest_sum_max.b < mp.mpf('2.5'), f"C_rest_sum_max = {fmt(C_rest_sum_max)}"
+_check((C_rest_sum_max.b < mp.mpf('2.5')), (f"C_rest_sum_max = {fmt(C_rest_sum_max)}"))
 
 W_rest_v_tail5 = iv_ub(ONE / iv.mpf(25) + TWO / iv.mpf(5))
 
@@ -935,7 +941,7 @@ def semi_rest_b1_large_a_iv(a_min_int, t_lo_iv, Dk_min_int):
     under Branch 1 (M_k <= 10 => D_k >= max(Dk_min_int, ceil(a/10)))!
     Handles unbounded D_k >= Dk_min_int WITHOUT dropping Branch 1 (#78 item 3)!
     """
-    assert a_min_int >= 23
+    _check(a_min_int >= 23)
     blocks = [(a_min_int, 59), (60, 199), (200, None)]
     best = ZERO
     big_t = iv.mpf(1000000000)
@@ -971,17 +977,17 @@ def semi_rest_b1_large_a_iv(a_min_int, t_lo_iv, Dk_min_int):
 
 # Certified 50-digit iv bound on max_{a>=1} ((a+1)/a)^2 * sum_{m=1}^a 1/m^2 <= 4.0 (attained at a = 1!):
 C_rest_m2_max = iv.mpf(4)
-assert (iv.mpf(9) / iv.mpf(4) * iv.mpf(5) / iv.mpf(4)).b < C_rest_m2_max.a
-assert ((iv.mpf(16) / iv.mpf(9)) * ((PI * PI) / iv.mpf(6))).b < C_rest_m2_max.a
+_check((iv.mpf(9) / iv.mpf(4) * iv.mpf(5) / iv.mpf(4)).b < C_rest_m2_max.a)
+_check(((iv.mpf(16) / iv.mpf(9)) * ((PI * PI) / iv.mpf(6))).b < C_rest_m2_max.a)
 A_thresh_rest = iv.sqrt(U2H_global_iv / (TWO * H_pk_iv))
-assert A_thresh_rest.b < (iv.mpf(100) / iv.mpf(51)).a
+_check(A_thresh_rest.b < (iv.mpf(100) / iv.mpf(51)).a)
 
 def single_hi_t_rest_iv(t_lo):
     """
     Sharp O(log(t)/t) unconditional 50-digit iv upper bound on REST(k) for ALL a >= 1, D_k = 1, t >= t_lo >= 100!
     Scales strictly as 1 / d_min for D_k >= d_min!
     """
-    assert t_lo.a >= mp.mpf(100)
+    _check(t_lo.a >= mp.mpf(100))
     rest_r1 = Cpk_iv * C_rest_m2_max * (iv.mpf(4) * iv.sqrt(TWO * H_pk_iv * U2H_global_iv) / t_lo)
     half_t = HALF * t_lo
     rest_r2 = Cpk_iv * ((half_t + ONE) * (iv.log(half_t) + GAMMA_E + ONE / t_lo) / (half_t * half_t)) * W_rest_all_v * H_pk_iv
@@ -1015,11 +1021,11 @@ def _cert_S_fib3(r0_int):
 
 S_fib3_r1 = _cert_S_fib3(1)  # Branch B (a_{k2+1} = 1 => r_q >= 1): <= 2.345
 S_fib3_r2 = _cert_S_fib3(2)  # Branch A (a_{k2+1} >= 2 => r_q >= 2): <= 0.520
-assert S_fib3_r1.b < mp.mpf('2.36') and S_fib3_r2.b < mp.mpf('0.53')
+_check(S_fib3_r1.b < mp.mpf('2.36') and S_fib3_r2.b < mp.mpf('0.53'))
 
 # Certified Single-Level Branch-4 bound for CONV(k_2) + SEMI(k_2) ONLY (k >= k_2+1 already covered by D_r^2-cancellation!):
 t_B4_min = iv_lb(iv.sqrt(iv.mpf(600)) / TWO_PI)
-assert t_B4_min.a > mp.mpf('3.898')
+_check(t_B4_min.a > mp.mpf('3.898'))
 B4_conv_one = iv_ub(ZETA3 * U2H_global_iv / C_R3)
 
 def semi_only_iv(a_int, ta, tb, high_kap=False, Dk_int=1, qk_int=1):
@@ -1048,7 +1054,7 @@ def semi_only_iv(a_int, ta, tb, high_kap=False, Dk_int=1, qk_int=1):
 
 def semi_b1_large_a_iv(a_min_int, t_lo_iv, Dk_min_int):
     """SEMI(k) ONLY for ALL a >= a_min_int (>= 23) and t >= t_lo_iv under Branch 1 (D_k >= max(Dk_min, ceil(a/10)))."""
-    assert a_min_int >= 23
+    _check(a_min_int >= 23)
     big_t = iv.mpf(1000000000)
     best = ZERO
     for aL, aU in [(a_min_int, 59), (60, 199), (200, None)]:
@@ -1275,7 +1281,7 @@ def rest_tail6_at_t_iv(t2_iv):
     for F_j in [13, 21, 34, 55, 89]:
         tot += single_hi_t_rest_iv(iv.mpf(F_j * F_j) * t2_iv)
     t11 = iv.mpf(144 * 144) * t2_iv
-    assert t11.a > mp.mpf(30000) and ((ONE + iv.log(iv.mpf('2.25')) / iv.log(t11)) / iv.mpf('2.25')).b < HALF.a
+    _check(t11.a > mp.mpf(30000) and ((ONE + iv.log(iv.mpf('2.25')) / iv.log(t11)) / iv.mpf('2.25')).b < HALF.a)
     tot += TWO * single_hi_t_rest_iv(t11)
     return iv_ub(tot)
 
@@ -1285,7 +1291,7 @@ rest_tail6_tab = [rest_tail6_at_t_iv(tv) for tv in t_hl_iv]
 _F_seq = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55]
 S_fib3_0 = iv_ub(sum(ONE / (iv.mpf(f) ** 3) for f in _F_seq[:9])
                  + (ONE / (iv.mpf(_F_seq[9]) ** 3)) / (ONE - ONE / (iv.mpf('1.5') ** 3)))
-assert S_fib3_0.b < mp.mpf('2.175')
+_check(S_fib3_0.b < mp.mpf('2.175'))
 
 def hl_cs_get_iv(t_lo_iv, Dk_int, qm_int):
     d_idx = max(d for d in Dk_hl_list if d <= Dk_int)
@@ -1439,7 +1445,7 @@ def hi_levels_with_k1_cap_iv(t2_iv, D2_int, q2_int, d_min_int, single_only, D1_i
 def Phi_level_amin_ub_iv(A_iv, a_min_int=1):
     if A_iv.b <= 0:
         return ZERO
-    assert A_iv.b <= mp.mpf(3), f"Phi_level_amin_ub called with A = {fmt(A_iv)} > 3.0"
+    _check((A_iv.b <= mp.mpf(3)), (f"Phi_level_amin_ub called with A = {fmt(A_iv)} > 3.0"))
     am_key = max(am for am in PHI_AMIN_LIST if am <= a_min_int)
     b_quad = C_Phi_quad * (A_iv ** 2)
     idx = min(N_Phi, int(mp.floor(mp.mpf((A_iv / dA_Phi).b))) + 1)
@@ -1896,7 +1902,7 @@ for i in range(len(X_edges_d1) - 1):
 # => t_{s-1} <= C_TAU/(240*pi) < 0.06 AND (a_s+1)*t_{s-1} > 120/(2*pi) => a_s >= floor(120/(2*pi*t_b3_hi)) >= 319!
 sq_120_d1 = S_q_largeX_iv(1, iv.mpf(120))
 s1_120_d1 = S_SetI_largeX_iv(1, iv.mpf(120))
-assert (iv.mpf(120) / (iv.mpf(3) * PI)).a > iv.mpf(12).b
+_check((iv.mpf(120) / (iv.mpf(3) * PI)).a > iv.mpf(12).b)
 t0_b2_s1_lo = iv.mpf(13) * EPS_G3 / TWO_PI
 b1_X120_b2_s1 = (ZETA3 * tH_ub_iv(t0_b2_s1_lo, iv.mpf('1.5')) * INV_EPS_G3
                  + semi_large_a_hk_iv(13, 1, 1) + S_kne0_for_c_ge(13))
@@ -2368,7 +2374,7 @@ for it in range(len(t2_edges_iv) - 1):
 #   - s = 1: q = a_1 >= 3 (since X = q*2*pi*t_0 > 6*pi and kap < 2.5 => q > sqrt(6*pi/2.5) > 2!),
 #            X > 3*pi*a_1, c = d*a_1 >= a_1, M_0 = a_1/d, SEMI(0) sums u = 1..floor((a_1-1)/2) with t_u > ((a_1-u)/u)*1.5!
 #   - s >= 2: D_0 >= 2*d, a_1 >= 2, q = a_s*q_{s-1}+q_{s-2} >= 5, c >= 5, X = q*(D_0/d)*2*pi*t_0 > 30*pi!
-assert (iv.sqrt(X_6pi / iv.mpf('2.5'))).a > TWO.b
+_check((iv.sqrt(X_6pi / iv.mpf('2.5'))).a > TWO.b)
 max_CaseA = ZERO; info_CaseA = None
 # (A1) s = 1, discrete a_1 in {3..9} (X > 3*pi*a_1, c >= a_1, M_0 = a_1/d <= a_1):
 hm_15_inf = H_ub_iv(iv.mpf('1.5'), iv.mpf(100000))
@@ -2424,13 +2430,13 @@ print(f"  Case A      (X > 6pi, incl k!=0):            <= {fmt(max_CaseA)} at {i
 # Universal dead-tail bound (n >= 132, Q(x) >= 0.20 => |b(x)| <= 1.20^{-66}, <= 132 roots):
 b_dead_max = iv.mpf('1.20') ** (-iv.mpf(66))
 S_dead_fn = iv_ub(iv.mpf(132) * b_dead_max * TWO / (ONE - b_dead_max * b_dead_max))
-assert S_dead_fn.b < mp.mpf('0.0016')
+_check(S_dead_fn.b < mp.mpf('0.0016'))
 
 def mspace_constants_iv(kap_hi_iv, c_min_int):
     # Exact universal Lemma G2.1 bounds: sin(alp1) <= kap/(2*pi) -> alp1 <= 0.1638*kap, th_c <= 0.0819*kap!
     thc = iv.mpf('0.0819') * kap_hi_iv
     if kap_hi_iv.b > mp.mpf('1e-6'):
-        assert iv.sin(TWO * thc).a > (kap_hi_iv / TWO_PI).b
+        _check(iv.sin(TWO * thc).a > (kap_hi_iv / TWO_PI).b)
     inv_n = thc / (PI * iv.mpf(c_min_int))
     cos_a = iv.cos(TWO * thc)
     sinc_t = ONE if kap_hi_iv.b < mp.mpf('1e-6') else (iv.sin(thc) / thc)
@@ -2462,7 +2468,7 @@ for _k in range(550):
     M_3half_iv = iv_max_ub(M_3half_iv, (_xb ** iv.mpf('1.5')) / iv_sinh(_xa))
 # Tail x >= 6.0: x^{3/2}/sinh(x) strictly decreasing (derivative < 0 since x*coth(x) > 1.5 for x >= 6):
 M_3half_iv = iv_max_ub(M_3half_iv, (iv.mpf(6) ** iv.mpf('1.5')) / iv_sinh(iv.mpf(6)))
-assert M_3half_iv.b < mp.mpf('0.90')
+_check(M_3half_iv.b < mp.mpf('0.90'))
 
 M_2_iv = HALF  # on (0, 0.5], x^2/sinh(x) <= x <= 0.5
 for _k in range(750):
@@ -2471,7 +2477,7 @@ for _k in range(750):
     M_2_iv = iv_max_ub(M_2_iv, (_xb ** 2) / iv_sinh(_xa))
 # Tail x >= 8.0: x^2/sinh(x) strictly decreasing (x*coth(x) > 2 for x >= 8):
 M_2_iv = iv_max_ub(M_2_iv, (iv.mpf(8) ** 2) / iv_sinh(iv.mpf(8)))
-assert M_2_iv.b < mp.mpf('1.15')
+_check(M_2_iv.b < mp.mpf('1.15'))
 
 # Part 3a: Discrete c in {2..19} over ALL kap in (0, k_cap] + c in {20..35} over T1 >= 15 (kap >= 15/c)!
 # Uses exact cout_l_12 (not hardcoded 0.99!) in small-kap bin & outer tail at uGp_lo > 16!
@@ -2485,7 +2491,7 @@ def _cert_discrete_c_bin(c_int, ka, kb, ik_zero):
         eta_12 = TWO * thc + TWO * iv.mpf('0.0819') * iv.sqrt(iv.mpf(12) * kb / c_iv)
         Q_12 = TWO * inv_n * cout_h * iv.mpf(12)
         cout_l_12 = ONE - HALF * Q_12 - (ONE / iv.mpf(6)) * (eta_12 ** 2 + thc ** 2)
-        assert cout_l_12.a > mp.mpf('0.990')
+        _check(cout_l_12.a > mp.mpf('0.990'))
         # On inner paired m <= half_c, uGp = kap*m*(1+m/c) <= 0.75*T1_0 <= 12, so cout_l >= cout_l_12 ALWAYS!
         for m in range(1, half_c + 1):
             m_iv = iv.mpf(m)
@@ -2621,7 +2627,7 @@ for it1 in range(len(T1_edges) - 1):
     kap_hi = iv_min_ub(iv.sqrt(iv.mpf(42) / c_eff_iv), Tb / c_eff_iv)
     thc, inv_n, Ai, Ao, Cp, cin_l, cin_h, cout_h = mspace_constants_iv(kap_hi, c_eff_int)
     # Assert cin_l / cin_h are STRICTLY UNCLAMPED so c*error is provably decreasing in c >= c_eff_int (#78 item 6)!
-    assert cin_l.a > mp.mpf('0.992') and cin_h.b < mp.mpf('1.050')
+    _check(cin_l.a > mp.mpf('0.992') and cin_h.b < mp.mpf('1.050'))
     N_in = 80
     dy = HALF / iv.mpf(N_in)
     s_ph = ZERO; s_md = ZERO; pk_ph_in = ZERO; pk_md_in = ZERO; pk_ph_out = ZERO; pk_md_out = ZERO
@@ -2695,7 +2701,7 @@ for it1 in range(len(T1_edges) - 1):
         rp_m = iv_max_ub(rp_hi, iv.exp(-uGp_lo))
         vmd = TWO * c_eff_iv * drp / (ONE - rp_m * rp_m)
         s_md += vmd * dyo; pk_md_out = iv_max_ub(pk_md_out, vmd)
-    assert tail_hit, f"Outer tail uGp_lo > 32 not reached for Ta = {fmt(Ta)}!"
+    _check((tail_hit), (f"Outer tail uGp_lo > 32 not reached for Ta = {fmt(Ta)}!"))
     # Inner region + outer region each contribute at most (1/c_eff)*max_peak (separate peaks, no 2x double-count!):
     tot_t1 = iv_ub((s_ph + (pk_ph_in + pk_ph_out) / c_eff_iv) + (s_md + (pk_md_in + pk_md_out) / c_eff_iv) + b_md_x0 + S_dead_fn)
     if tot_t1.b > max_ms_c16.b:
@@ -2708,7 +2714,7 @@ kap_s0 = T1_s0 / c40_iv
 thc_s, invn_s, Ai_s, Ao_s, Cp_s, cinl_s, cinh_s, couth_s = mspace_constants_iv(kap_s0, c40_int)
 eta_s12 = TWO * thc_s + TWO * iv.mpf('0.0819') * iv.sqrt(iv.mpf(12) * kap_s0 / c40_iv)
 cout_ls = ONE - invn_s * couth_s * iv.mpf(12) - (ONE / iv.mpf(6)) * (eta_s12 ** 2 + thc_s ** 2)
-assert cout_ls.a > mp.mpf('0.999')
+_check(cout_ls.a > mp.mpf('0.999'))
 E_mix_s = HALF * (iv.mpf('0.25') * cinh_s + iv.mpf('0.75') * couth_s) * T1_s0
 delta0_s = iv_max_ub(iv_abs_ub(couth_s - cinl_s), iv_abs_ub(cinh_s - cout_ls))
 delta1_s = iv_max_ub(couth_s + cinl_s, cinh_s + cout_ls)
@@ -2810,7 +2816,7 @@ Phi_B2a   = iv_ub(max_B2a + S_mspace_global)
 Phi_B2b   = iv_ub(max_B2b + S_mspace_global)
 Phi_CaseA = iv_ub(max_CaseA + S_mspace_global)
 Phi_max   = iv_max_ub(iv_max_ub(Phi_B1_d1, Phi_B1_d2), iv_max_ub(iv_max_ub(Phi_B2a, Phi_B2b), Phi_CaseA))
-assert Phi_max.b < (HALF * PI).a, f"Phi_max = {fmt(Phi_max)} >= pi/2!"
+_check((Phi_max.b < (HALF * PI).a), (f"Phi_max = {fmt(Phi_max)} >= pi/2!"))
 cos_min_iv = iv_lb(iv.cos(Phi_max))
 
 print(f"\n[Lemma G1.4] GRAND TOTAL 50-DIGIT iv BOUND ON |Phi^exact(phi; 1)| ACROSS ALL OF PIECE G1:", flush=True)
@@ -2831,7 +2837,7 @@ print(f"  => CERTIFIED I_pure / L1(1) >= cos({fmt(Phi_max, 5)}) = +{mp.nstr(cos_
 N0_p = iv.mpf(132)
 KAP0_p = iv.mpf('2.5')
 alpha_max_p = iv.mpf('0.409284')
-assert (iv.sin(alpha_max_p) - KAP0_p / TWO_PI).a > 0
+_check((iv.sin(alpha_max_p) - KAP0_p / TWO_PI).a > 0)
 theta_c_max_p = HALF * alpha_max_p
 S_a_p = iv.sin(alpha_max_p) / alpha_max_p
 gam_ext_p = iv.sin(alpha_max_p / iv.mpf(4)) / (alpha_max_p / iv.mpf(4))
@@ -2847,21 +2853,21 @@ cot_half_p = iv.cos(HALF * alpha_max_p) / iv.sin(HALF * alpha_max_p)
 Rz_Ry_max_p = iv.exp(-PI * cot_half_p)
 xcot_half_p = HALF * alpha_max_p * cot_half_p
 C_exp_p = FOUR_PI2 * S_a_p * xcot_half_p
-assert C_exp_p.a > mp.mpf('37.8')
+_check(C_exp_p.a > mp.mpf('37.8'))
 C_exp_pert_p = ((N0_p - ONE) / N0_p) * C_exp_p
-assert C_exp_pert_p.a > mp.mpf('37.56')
+_check(C_exp_pert_p.a > mp.mpf('37.56'))
 
 # Universal (1/theta_c)*(R_z/R_y) bound (psi_j <= 2*theta_c vs psi_j > 2*theta_c):
 c_th_p = TWO * PI * xcot_half_p / iv.mpf(3)
-assert (ONE / theta_c_max_p).a > (ONE / c_th_p).b
+_check((ONE / theta_c_max_p).a > (ONE / c_th_p).b)
 inv_th_RzRy_p = iv_max_ub((ONE / theta_c_max_p) * iv.exp(-c_th_p / theta_c_max_p),
                           (N0_p / TWO_PI) * (r3_r1_max_p ** N0_p))
 
 # Rouché & holomorphic perturbation bounds on |w| = 1 (identical to signed-off Lemma R2.1):
 rho_x_p = iv.mpf('1e-40')
-assert (rho_x_p * (ONE - rho_x_p) * (ONE - Ry_max_p - rho_x_p) - Ry_max_p * Rz_max_p).a > 0
+_check((rho_x_p * (ONE - rho_x_p) * (ONE - Ry_max_p - rho_x_p) - Ry_max_p * Rz_max_p).a > 0)
 u_y_p = iv.mpf('1.001') * Rz_Ry_max_p
-assert (u_y_p * (ONE - u_y_p) * (ONE - Ry_max_p - u_y_p * Ry_max_p) - Rz_Ry_max_p).a > 0
+_check((u_y_p * (ONE - u_y_p) * (ONE - Ry_max_p - u_y_p * Ry_max_p) - Rz_Ry_max_p).a > 0)
 bar_dy_p = (u_y_p + rho_x_p) / (ONE - rho_x_p)
 L_dy_p = -iv.log(ONE - bar_dy_p)
 eta_pert_p = iv.mpf('1.002') * (Rz_Ry_max_p ** ((N0_p - ONE) / N0_p))
@@ -2894,12 +2900,12 @@ C_osc_lg1_p = (PI ** 2) / (TWO * a_lg1_p)
 vh_p = TWO * KAP0_p / PI
 a_lg2_p = (TWO / PI) * (iv.log(ONE + vh_p) / vh_p)
 T_lg2_p = iv.mpf('2.5') * (PI ** 2) * (S_a_p ** 2) * a_lg2_p
-assert T_lg2_p.a > mp.mpf('8.5')
+_check(T_lg2_p.a > mp.mpf('8.5'))
 e_Tlg2 = iv.exp(-T_lg2_p)
 osc_const_lg2_p = TWO * iv.log((ONE + e_Tlg2) / (ONE - e_Tlg2))
 C_osc_lg2_p = (iv.mpf(4) * e_Tlg2) / (a_lg2_p * (ONE - e_Tlg2))
 C_osc_tot_p = iv_ub(C_osc_sm_p + C_osc_lg1_p + C_osc_lg2_p)
-assert C_osc_tot_p.b < C_exp_pert_p.a, f"C_osc_tot = {fmt(C_osc_tot_p)} >= C_exp_pert = {fmt(C_exp_pert_p)}"
+_check((C_osc_tot_p.b < C_exp_pert_p.a), (f"C_osc_tot = {fmt(C_osc_tot_p)} >= C_exp_pert = {fmt(C_exp_pert_p)}"))
 
 q_max_p = Rz_Ry_max_p ** ((N0_p - ONE) / N0_p)
 c_dy_p = (iv.mpf('1.001') + rho_x_p / q_max_p) / (ONE - rho_x_p)
@@ -2915,7 +2921,7 @@ print(f"\n[Lemma G1.5] UNIVERSAL CUBIC-ROOT PERTURBATION (I_pure -> I_full) ACRO
 print(f"  Delta_123 <= {mp.nstr(Delta_123_max.b, 4)},  C_osc_tot <= {fmt(C_osc_tot_p, 3)} << C_exp_pert >= {mp.nstr(C_exp_pert_p.a, 5)}", flush=True)
 print(f"  bdy_ratio <= {mp.nstr(bdy_ratio_max.b, 4)}  (with T_lg2 >= {mp.nstr(T_lg2_p.a, 4)})", flush=True)
 print(f"  => FINAL 50-DIGIT CERTIFIED FULL-INTEGRAL MARGIN I_full / L1(1) >= +{mp.nstr(margin_G1_full.a, 6)} > 0 !!", flush=True)
-assert margin_G1_full.a > mp.mpf('0.005'), f"margin_G1_full = {mp.nstr(margin_G1_full.a, 6)} too small!"
+_check((margin_G1_full.a > mp.mpf('0.005')), (f"margin_G1_full = {mp.nstr(margin_G1_full.a, 6)} too small!"))
 
 # ==========================================================================
 # PART B: EXACT FINITE-n SANITY CROSS-CHECK ON 27 MINOR-ARC CORNERS
@@ -2959,7 +2965,7 @@ for c, j, kt in [
         if ph_v > mphi: mphi = ph_v
         num += val.real * dphi; den += abs(val) * dphi
     rat = num / den
-    assert mphi < float(Phi_max.b) and rat > float(cos_min_iv.a), f"Sanity check failed at {(c,j,kt)}: mphi={mphi}, rat={rat}"
+    _check((mphi < float(Phi_max.b) and rat > float(cos_min_iv.a)), (f"Sanity check failed at {(c,j,kt)}: mphi={mphi}, rat={rat}"))
     max_ex_phi = max(max_ex_phi, mphi); min_ex_rat = min(min_ex_rat, rat); tested += 1
 print(f"  All {tested} exact finite-n Piece G1 corners PASSED! Max exact |Phi| = {max_ex_phi:.4f} (< {fmt(Phi_max, 4)}), Min I_pure/L1 = +{min_ex_rat:.5f}")
 print(f"  Total runtime: {time.time() - t_start:.1f}s")

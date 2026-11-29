@@ -17,6 +17,12 @@ import time
 import mpmath as mp
 from mpmath import iv
 
+
+def _check(cond, msg=""):
+    if not cond:
+        raise SystemExit(f"VERIFICATION FAILED: {msg}" if msg else "VERIFICATION FAILED")
+
+
 t0 = time.time()
 iv.dps = 50
 mp.mp.dps = 50
@@ -50,7 +56,7 @@ print("=========================================================================
 def make_geom(kap_ub):
     y = kap_ub / (2 * PI)
     al_b = iv.mpf((y / (1 - (y ** 2) / 5)).b)
-    assert (iv.sin(al_b) - y).a > 0
+    _check((iv.sin(al_b) - y).a > 0)
     th_m = al_b / 2
     S_b = iv.sin(al_b) / al_b
     n_m = 2 * (PI ** 2) * (S_b ** 2) * 23 / kap_ub
@@ -62,15 +68,15 @@ def make_geom(kap_ub):
     xcot = (th_m / 2) * iv.cos(th_m / 2) / iv.sin(th_m / 2)
     te_lo = xcot
     te_hi = 1 / (iv.cos(al_b) ** 2)
-    assert (1 - te_lo).b <= (te_hi - 1).a
+    _check((1 - te_lo).b <= (te_hi - 1).a)
     T_c5 = iv.mpf('0.05'); ut_c5 = iv.mpf('0.080')
-    assert (iv.sin(ut_c5) - iv.sqrt(T_c5 / 8)).a > 0
+    _check((iv.sin(ut_c5) - iv.sqrt(T_c5 / 8)).a > 0)
     sinc_c5_sq = (iv.sin(ut_c5) / ut_c5) ** 2
     # Exact MVT lower bound (sin^2 b - sin^2 a)/(b^2 - a^2) >= sinc(2*b) (#96 fix #2!):
     sinc_2c5 = iv.sin(2 * ut_c5) / (2 * ut_c5)
     c_re5 = te_lo * sinc_2c5 / (1 + T_c5)
     T_in = gam_m * iv.mpf('0.31'); ut_in = iv.mpf('0.55') * th_m
-    assert T_in.b < T_c5.a
+    _check(T_in.b < T_c5.a)
     sinc_in_sq = (iv.sin(ut_in) / ut_in) ** 2
     sinc_2in = iv.sin(2 * ut_in) / (2 * ut_in)
     c_rein = te_lo * sinc_2in / (1 + T_in)
@@ -87,7 +93,7 @@ def make_geom(kap_ub):
     q_str = 1 - r_br
     te_str = te_hi * (iv.mpf(2) ** r_br) / (q_str ** 2)
     ut_50 = iv.mpf('0.255')
-    assert (iv.sin(ut_50) - iv.mpf('0.501') / iv.sqrt(iv.mpf(4))).a > 0  # sin(x*thc) <= (1-s_j)/sqrt(8*s_j) <= 0.501/2
+    _check((iv.sin(ut_50) - iv.mpf('0.501') / iv.sqrt(iv.mpf(4))).a > 0)  # sin(x*thc) <= (1-s_j)/sqrt(8*s_j) <= 0.501/2
     c_re50 = te_lo * ((iv.log(iv.mpf('1.5')) - iv.log(1 + T_in)) / (iv.mpf('0.5') - T_in)) * (iv.sin(2 * ut_50) / (2 * ut_50))
     return dict(al=al_b, th_m=th_m, S=S_b, S_half=S_half, n_min=n_m, RzRy=RzRy, C_D0=C_D0, K_D2=K_D2, C_D2=C_D2,
                 gam=gam_m, te_lo=te_lo, te_hi=te_hi, te_str=te_str, T_c5=T_c5, sinc_c5_sq=sinc_c5_sq, sinc_2c5=sinc_2c5,
@@ -111,13 +117,13 @@ r02k_max_D = iv.sqrt(R3CK2_MAX / CT_MIN)     # <= sqrt(6) / |D|
 #     rat_full >= rat_pure - (exp(E_cubic_G3) - 1) * (1 - eps_ph)^{-n} !
 # ------------------------------------------------------------------------------
 N_G3 = iv.mpf(int(G0['n_min'].a))
-assert N_G3.a >= 1000
+_check(N_G3.a >= 1000)
 K_jc_G3 = (CK2_MAX / (2 * (PI ** 4) * (G0['S'] ** 4))) ** (iv.mpf(1) / 3)
 xcot_G3 = (G0['al'] / 2) * iv.cos(G0['al'] / 2) / iv.sin(G0['al'] / 2)
 c_se_G3 = 2 * xcot_G3 / K_jc_G3
 c_se_eff = c_se_G3 * ((N_G3 - 1) / N_G3)
 N_sp = iv.mpf(50000)
-assert ((12 / c_se_eff) ** 3).b < N_sp.a  # n^4 * exp(-c_se_eff * n^{1/3}) strictly decreasing for n >= N_sp!
+_check(((12 / c_se_eff) ** 3).b < N_sp.a)  # n^4 * exp(-c_se_eff * n^{1/3}) strictly decreasing for n >= N_sp!
 M4_lo = (N_sp ** 4) * (G0['RzRy'] ** ((N_G3 - 1) / N_G3))
 M4_hi = (N_sp ** 4) * iv.exp(-c_se_eff * (N_sp ** (iv.mpf(1) / 3)))
 M4_G3 = iv_max_hi(M4_lo, M4_hi)
@@ -141,18 +147,18 @@ E_F12_G3 = 20 * lam_max_G3 * M3_G3
 E_cubic_G3 = E_bdy_G3 + E_F3_G3 + E_F12_G3
 L1_shift_fac = (1 - eps_ph_num / N_G3) ** (-N_G3)
 E_cubic_G3_sub = (iv.exp(E_cubic_G3) - 1) * L1_shift_fac
-assert E_cubic_G3_sub.b < mp.mpf('1e-5'), f"E_cubic_G3_sub too large: {E_cubic_G3_sub}"
+_check((E_cubic_G3_sub.b < mp.mpf('1e-5')), (f"E_cubic_G3_sub too large: {E_cubic_G3_sub}"))
 
 # Sub-Lemma G3.3 universal shifted-line Poisson ingredients (ALL r_0 >= 1, ALL sectors nu, Y_big = 0.50*r_0):
 NB_exp = (PI ** 2) * G0['c_rein'] * CT_MIN / r02k_max_D
 NB_err = 2 * iv.exp(-NB_exp) / (1 - iv.exp(-3 * NB_exp))
 Y_big_err = 100 * iv.exp(-9 * PI) / (1 - iv.exp(-9 * PI))
-assert NB_exp.a > 39 and NB_err.b < mp.mpf('1e-16') and Y_big_err.b < mp.mpf('1e-10') and G0['y_br'].a > mp.mpf('6.9')
+_check(NB_exp.a > 39 and NB_err.b < mp.mpf('1e-16') and Y_big_err.b < mp.mpf('1e-10') and G0['y_br'].a > mp.mpf('6.9'))
 # Certify T(x) < 0.50 for EVERY pole in |Im u| <= Y_big = 0.50*r_0:
 #   (pi*D_hi*r_0 + 0.25*te_str*tau*r_0^2) / (r_0*n) <= pi*1.15/1007 + (0.25*te_str/pi)*(al/2)*sqrt(6) < 0.05 < 0.5*log(1.5/(1+T_in))!
 strip_T50_lhs = PI * (1 + Del0_all) / N_G3 + (iv.mpf('0.25') * G0['te_str'] / PI) * G0['th_m'] * r02k_max_D
 strip_T50_rhs = iv.mpf('0.5') * iv.log(iv.mpf('1.5') / (1 + G0['T_in']))
-assert strip_T50_lhs.b < strip_T50_rhs.a
+_check(strip_T50_lhs.b < strip_T50_rhs.a)
 
 # ------------------------------------------------------------------------------
 # ZERO-HARDCODED CERTIFIED HIGHER-POLE RESIDUE SUM (BOTH y > 0 AND y < 0 BRANCHES, ALL k >= 2!)
@@ -187,7 +193,7 @@ def solve_out_neg_E(G, D_min, u0_lo, u0_hi, Del0_u, ct_over_tau_min, ct_tau_min,
         else:
             hi = mid
     E_cert = iv.mpf(lo)
-    assert E_cert.a > 0 and phi_ub(E_cert).b < Delta_iv.a
+    _check(E_cert.a > 0 and phi_ub(E_cert).b < Delta_iv.a)
     return E_cert
 
 def cert_E_higher(G, D_min, u0_lo, u0_hi, Del0_u, ct_over_tau_min, ct_tau_min, ct_min):
@@ -199,32 +205,32 @@ def cert_E_higher(G, D_min, u0_lo, u0_hi, Del0_u, ct_over_tau_min, ct_tau_min, c
     d_hi = 1 + d_rat; d_lo = 1 - d_rat
     # --- PART 1: y > 0 INNER BRANCH (|x_p| <= u_0, k >= 2 on BOTH +-x sides) ---
     e_in_step = ((PI ** 2) / (G['te_hi'] * u0_hi)) * ct_over_tau_min
-    assert e_in_step.a > mp.mpf('5.0'), f"e_in_step too small: {e_in_step}"
+    _check((e_in_step.a > mp.mpf('5.0')), (f"e_in_step too small: {e_in_step}"))
     S_in_a = 2 * (-iv.log(1 - iv.exp(-e_in_step))) / (1 - iv.exp(-2 * e_in_step))
     S_in_b = iv.mpf(0)
     if u0_hi.b > (1 / (2 * D_min * d_hi)).a:
         if D_min.a >= 2:
             c_deep = 5 * G['c_rein'] * (2 * u0_lo - 1 / (2 * D_min * d_hi)) / (d_hi ** 2)
-            assert c_deep.a > mp.mpf('2.0'), f"c_deep too small: {c_deep}"
+            _check((c_deep.a > mp.mpf('2.0')), (f"c_deep too small: {c_deep}"))
             S_in_b_1 = 2 * (D_min * d_hi * u0_hi) * (-iv.log(1 - iv.exp(-c_deep * D_min)))
             S_in_b_2 = 2 * (-iv.log(1 - iv.exp(-2 * e_in_step))) / (1 - iv.exp(-2 * e_in_step))
             S_in_b = S_in_b_1 + S_in_b_2
         else:
             d_m1 = 1 / (2 * d_hi)
             e_deep_1 = G['c_rein'] * ct_tau_min * (2 * u0_lo * d_m1 - d_m1 ** 2) / (2 * d_hi)
-            assert e_deep_1.a > mp.mpf('4.5'), f"e_deep_1 too small: {e_deep_1}"
+            _check((e_deep_1.a > mp.mpf('4.5')), (f"e_deep_1 too small: {e_deep_1}"))
             S_in_b = 2 * (-iv.log(1 - iv.exp(-e_deep_1))) + 2 * (-iv.log(1 - iv.exp(-2 * e_in_step))) / (1 - iv.exp(-2 * e_in_step))
 
     # --- PART 2: y > 0 OUTER BRANCH (|x_p| > u_0, y_p > 0, k >= 2 on BOTH +-x sides) ---
     # Exact 1-line bound via Re zeta(x_p + i y_p) < Re zeta(u_0 + i y_p) and Im zeta'(u_0)/(2*pi) = D + Del_0 - Del_2(u_0):
     #   For D > 0: D + Del_0 - Del_2(u_0) >= D - max(0, K_D2*u0_hi^2 - 1)*Del_0; for D < 0: |D| - Del_0 + Del_2(u_0) >= |D| - Del_0!
     d_lo_u0 = 1 - iv_max_hi(Del0_u, (G['K_D2'] * (u0_hi ** 2) - 1) * Del0_u) / D_min
-    assert d_lo_u0.a > 0, f"d_lo_u0 <= 0: {d_lo_u0}"
+    _check((d_lo_u0.a > 0), (f"d_lo_u0 <= 0: {d_lo_u0}"))
     C_x = iv.sqrt(G['te_str'] / G['c_re50'])
     C_quad = (3 + d_hi / d_lo_u0) * G['te_str'] * C_x
     E_out_0 = (4 * (PI ** 2) * D_min * d_lo_u0 / G['te_str']) * ct_over_tau_min
     c_out = 2 * PI * iv.sqrt((2 * PI * ct_min * ct_over_tau_min) / C_quad)
-    assert E_out_0.a > mp.mpf('8.0') and c_out.a > mp.mpf('8.0')
+    _check(E_out_0.a > mp.mpf('8.0') and c_out.a > mp.mpf('8.0'))
     S_out_pos = iv.mpf(0); K_cut = 16
     for kk in range(2, K_cut + 1):
         ek = iv.mpf(max(E_out_0.a, (c_out * iv.sqrt(kk - 1)).a))
@@ -250,7 +256,7 @@ def cert_E_higher(G, D_min, u0_lo, u0_hi, Del0_u, ct_over_tau_min, ct_tau_min, c
     s_Dd = iv.sqrt(c1 / E_16 + c2)  # so D*d <= s_Dd * E for all E >= E_16!
     A_tail = (2 * PI * d_hi * s_Dd + b1 * u0_hi) / E_16 + b1 * (s_Dd / D_min) + b2
     c_neg_tail = iv.sqrt(2 * PI / A_tail)
-    assert c_neg_tail.a > mp.mpf('3.0')
+    _check(c_neg_tail.a > mp.mpf('3.0'))
     u_nt = c_neg_tail * iv.sqrt(K_cut - 1)
     S_out_neg += 2 * iv.mpf('1.01') * (2 / (c_neg_tail ** 2)) * (u_nt + 1) * iv.exp(-u_nt)
 
@@ -269,9 +275,9 @@ def CW3_free_bound(G, D_min, c_min, Del0_u, T_loc):
 def far_T5_helpers(G, D_min, c_min, Del0_u):
     """Exact 50-digit iv bounds on T(u) > 0.05 far tail (|u| <= L_n = n/(2c) <= n/2, #106 fix #5a!)."""
     n_lo = iv.mpf(max(N_G3.a, G['n_min'].a))
-    assert (2 / iv.log(iv.mpf('1.05') / (1 + G['T_in']))).b < n_lo.a
+    _check((2 / iv.log(iv.mpf('1.05') / (1 + G['T_in']))).b < n_lo.a)
     far_r5 = n_lo * (((1 + G['T_in']) / iv.mpf('1.05')) ** (n_lo / 2))
-    assert far_r5.b < mp.mpf('1e-6')
+    _check(far_r5.b < mp.mpf('1e-6'))
     Q_T5 = G['thc_1ms'] / (iv.sqrt(iv.mpf('0.05')) * (1 - D_min / c_min) * iv.cos(G['th_m'] / 2))
     C_W3_T5 = (15 * ((2 * G['te_hi']) ** 3) * (Q_T5 ** 2)
                + 40 * ((2 * G['te_hi']) ** 2) * Q_T5 * G['thc_1ms']
@@ -327,7 +333,7 @@ def certify_positivity_all_X(X_min, c_lo, c_hi, eps_im2, K3_im, g1_mis, c_drop_p
     if z_core_coeff is not None:
         # Exact certified peak half-width pi*u_0*sqrt(X) >= z_core_coeff * X^{1/4} for ALL X >= X_min!
         Z_core_big = iv_min(Z_core_big, z_core_coeff * (X_big ** iv.mpf('0.25')))
-    assert Z_c.b <= Z_core_big.a, f"Z_c={Z_c} > Z_core_big={Z_core_big}"
+    _check((Z_c.b <= Z_core_big.a), (f"Z_c={Z_c} > Z_core_big={Z_core_big}"))
     E_rest = E_higher_case + NB_err + Y_big_err
     def E_pk_at(t_hi_iv, X_lo_iv, th_use_iv=None):
         if E_pk_at_ratio is not None and th_use_iv is not None:
@@ -363,10 +369,10 @@ def certify_positivity_all_X(X_min, c_lo, c_hi, eps_im2, K3_im, g1_mis, c_drop_p
     U_pt_big = (iv.exp(E_pk) * iv.exp(-iv.mpf('0.5') * c_lo * (Z_c ** 2)) / (c_lo * Z_c)
                 + V_bump * iv.exp(-iv.mpf('0.5') * c_lo * (Z_core_big ** 2)) / (c_lo * Z_core_big))
     if sqrt_drop is not None:
-        assert iv.sqrt(X_big).a > (1 / sqrt_drop).b
+        _check(iv.sqrt(X_big).a > (1 / sqrt_drop).b)
         U_vl_big = V_bump * PI * iv.sqrt(X_big) * iv.exp(-sqrt_drop * iv.sqrt(X_big))
     else:
-        assert X_big.a > (1 / (2 * c_drop_pi)).b
+        _check(X_big.a > (1 / (2 * c_drop_pi)).b)
         U_vl_big = V_bump * (PI - th_hit_min) * iv.sqrt(X_big) * iv.exp(-c_drop_pi * X_big)
     U_tot_big = iv.exp(E_pk) * iv.sqrt(PI / (2 * c_lo)) + V_bump * iv.exp(-iv.mpf('0.5') * c_lo * (Z_core_big ** 2)) / (c_lo * Z_core_big) + U_vl_big
     rat_big = (L_pk_big - U_pt_big - U_vl_big) / U_tot_big - E_cubic_G3_sub
@@ -421,7 +427,7 @@ def certify_positivity_all_X(X_min, c_lo, c_hi, eps_im2, K3_im, g1_mis, c_drop_p
             if rat_b.a < min_rat_box:
                 min_rat_box = rat_b.a; worst_X = float(Xa.a)
     print(f"  [{label:28s}] E_pk<={float(E_pk.b):.4f} V={float(V_bump.b):.3f} | rat(X>=25)>={float(rat_big.a):+.5f} | GLOBAL rat(X>={float(X_min.a):.2f})>={float(min_rat_box):+.5f} (worst X={worst_X:.2f})!!")
-    assert float(min_rat_box) > 0.05, f"{label} FAILED positivity: {float(min_rat_box)}"
+    _check((float(min_rat_box) > 0.05), (f"{label} FAILED positivity: {float(min_rat_box)}"))
     return float(min_rat_box)
 
 # Helper: exact (1-w)-FREE |R_3_fin| / H_fin0 bound (pure 50-digit mpf intervals, including T(u) > 0.05 far tail!)
@@ -479,7 +485,7 @@ def cert_E_pk_general(G, D_min, X_min, th_core, del_pos_max, del_neg_max, Del0_u
     th_hit_neg = PI * (1 - 2 * del_neg_max)
     d1p = th_hit_pos - th_core
     d1n = th_hit_neg - th_core
-    assert d1p.a > mp.mpf('0.40') and d1n.a > mp.mpf('0.40')
+    _check(d1p.a > mp.mpf('0.40') and d1n.a > mp.mpf('0.40'))
     d_rat = Del0_u / D_min
     num_0 = (1 - d_rat) ** 2; den_0 = (1 + d_rat) ** 2
     f_p_lo = (1 - D_min / (CT_MIN * (D_min ** 2))) * (1 - D_min / (2 * CT_MIN * (D_min ** 2)))
@@ -501,11 +507,11 @@ def cert_E_pk_general(G, D_min, X_min, th_core, del_pos_max, del_neg_max, Del0_u
     # Since fq(d) is decreasing in d, d1p <= th_hit_pos <= PI => a_in_near applies to (d1, d2) and a_in applies to (d3, d4)!
     # Outer (y < 0) m = 1 pole slope via AM-GM linearization of (*1)+(*2) with eps_Y = 0.20, alpha_d = 0.22:
     eps_Y = iv.mpf('0.20'); alpha_d = iv.mpf('0.22')
-    assert (G['gam'] * ((iv.mpf('0.52') * (1 + alpha_d)) ** 2)).b < G['T_c5'].a
+    _check((G['gam'] * ((iv.mpf('0.52') * (1 + alpha_d)) ** 2)).b < G['T_c5'].a)
     E_eps_cut = (4 * (PI ** 2) * D_min * (1 + d_rat) * eps_Y / G['te_str']) * ct_over_tau_min
     E_ad_cut = G['c_re5'] * (2 * alpha_d + alpha_d ** 2) * (u0_lo ** 2) * ct_tau_min / ((1 + eps_Y) * D_min * (1 + d_rat))
     e_out_cap = iv_min(E_eps_cut, E_ad_cut)
-    assert e_out_cap.a > mp.mpf('4.0'), f"e_out_cap too small: {e_out_cap}"
+    _check((e_out_cap.a > mp.mpf('4.0')), (f"e_out_cap too small: {e_out_cap}"))
     A_out = 2 * (1 + eps_Y) / G['c_re5'] + eps_Y
     B_out = 2 * G['te_hi'] * (1 + alpha_d) + eps_Y
     r_out_min = iv_min((num_0 + mob_in * (s_min_iv ** 2)) / (A_out * den_0 + B_out * (s_min_iv ** 2)), mob_in / B_out)
@@ -519,7 +525,7 @@ def cert_E_pk_general(G, D_min, X_min, th_core, del_pos_max, del_neg_max, Del0_u
     e1n = iv_min(a_out * d1n, e_out_cap); e2n = iv_min(a_out * th_hit_neg, e_out_cap)
     e3n = a_in * (PI - th_core); e4n = a_in * PI
     E_neg = -iv.log(1 - iv.exp(-e1n)) - iv.log(1 - iv.exp(-e2n)) - iv.log(1 - iv.exp(-e3n)) - iv.log(1 - iv.exp(-e4n))
-    assert e1p.a > mp.mpf('1.5') and e1n.a > mp.mpf('1.5'), f"e1 too small: e1p={float(e1p.a)}, e1n={float(e1n.a)}"
+    _check((e1p.a > mp.mpf('1.5') and e1n.a > mp.mpf('1.5')), (f"e1 too small: e1p={float(e1p.a)}, e1n={float(e1n.a)}"))
     return iv_max_hi(E_pos, E_neg) + E_higher_case + NB_err + Y_big_err, (a_in_near, a_in, a_out, e_out_cap, th_hit_neg)
 
 # ==============================================================================
@@ -599,7 +605,7 @@ def cert_G3A_split(s_lo_s, s_hi_s, Del0_u_max, r0ck2_u_max, unbounded_tail=False
         T2_neg_ub = iv.mpf('0.5') * (1 + rel_B1) * (1 / (Du_box * dl)) * (iv.mpf(1) / 6) * iv_abs_hi((3 - s_iv ** 2) / ((s_iv ** 2 + 1) ** 2))
         T3_neg_ub = iv.mpf('0.25') * mult_B2 * ((1 / (Du_box * dl)) ** 2) * d_neg * iv_abs_hi((1 - 10 * (s_iv ** 2) + 5 * (s_iv ** 4)) / ((s_iv ** 2 + 1) ** 4))
         if sa.a >= mp.mpf('2.0'):
-            assert (T1_neg_lo - T2_neg_ub - T3_neg_ub - E_rem).a > 0, f"Neg IVT (lam_*<=3) failed at s={sa}"
+            _check(((T1_neg_lo - T2_neg_ub - T3_neg_ub - E_rem).a > 0), (f"Neg IVT (lam_*<=3) failed at s={sa}"))
 
         d_iv = iv.mpf([(-iv.mpf('0.030') - err_del_fin).a, del_f_max.b])
         fB1 = (3 * (s_iv ** 2) - 1) / ((s_iv ** 2 + 1) ** 2)
@@ -655,7 +661,7 @@ def cert_G3A_split(s_lo_s, s_hi_s, Del0_u_max, r0ck2_u_max, unbounded_tail=False
         # Monotone s >= St = 10.0 remainder bound (split inner at x1 = 0.70):
         x1_t = iv.mpf('0.70')
         c_ex_t = G0['c_rein'] * PI * Du_t * (1 - x1_t ** 2)
-        assert St.a > (3 / c_ex_t).b  # s*(M*s^2 + dh^2)*e^{-c_ex*s} strictly decreasing for s >= St!
+        _check(St.a > (3 / c_ex_t).b)  # s*(M*s^2 + dh^2)*e^{-c_ex*s} strictly decreasing for s >= St!
         outer_t = z3_ratio * C_o * (5 / (16 * (PI ** 4) * G0['c_re5'] * (Du_t ** 3))) * (M_hi_2 + dh_t ** 2 / (St ** 2)) / ((mob_out_2 ** 3) * (St ** 4))
         in_t1 = z3_ratio * C_i * (5 / (8 * (PI ** 4) * G0['c_rein'] * (Du_t ** 3) * (1 + x1_t))) * (M_hi_2 + dh_t ** 2 / (St ** 2)) / ((mob_in_2 ** 3) * (St ** 4) * (x1_t ** 6))
         in_t2 = z3_ratio * C_i * (5 / (8 * (PI ** 3) * (Du_t ** 2))) * x1_t * St * (M_hi_2 * (St ** 2) + dh_t ** 2) * iv.exp(-c_ex_t * St) / (dl_t ** 6)
@@ -663,10 +669,10 @@ def cert_G3A_split(s_lo_s, s_hi_s, Del0_u_max, r0ck2_u_max, unbounded_tail=False
         g_tail = (-T1_t_mag + T2_t_ub + T3_t_ub + E_rem_t).b
         if g_tail > max_G_pos: max_G_pos = g_tail
         # Certify |del_*| <= 0.40/s^2 for ALL s >= St (using s^2 * E_rem_t <= const/St^2 + far_E_rem_s2_2!):
-        assert (2 * iv.mpf('0.40') * t1_scale_t * (1 - r_drift_t)
+        _check(((2 * iv.mpf('0.40') * t1_scale_t * (1 - r_drift_t)
                 - (iv.mpf('0.5') * (1 + rel_B1_t) * (1 / (Du_t * dl_t)) * (iv.mpf(1) / 6)
                    + iv.mpf('0.25') * mult_B2_t * ((1 / (Du_t * dl_t)) ** 2) * iv.mpf('0.40') * 5 / (St ** 4)
-                   + (St ** 2) * (1 / G0['r_re0']) * (outer_t + in_t1 + in_t2) + far_E_rem_s2_2)).a > 0, "Tail lam_*<=3 IVT failed!"
+                   + (St ** 2) * (1 / G0['r_re0']) * (outer_t + in_t1 + in_t2) + far_E_rem_s2_2)).a > 0), ("Tail lam_*<=3 IVT failed!"))
         # Curvature, K3, valley drop on ALL s >= St = 10.0:
         ReB1_t = (1 + rel_B1_t) * (del_f_t / (Du_t * dl_t)) * (3 / (St ** 2))
         ReB2_t = (iv.mpf(3) / (4 * (PI ** 2))) * ((1 / (Du_t * dl_t)) ** 2) * mult_B2_t * ((PI ** 2) / 6) * (1 / (St ** 2))
@@ -681,7 +687,7 @@ def cert_G3A_split(s_lo_s, s_hi_s, Del0_u_max, r0ck2_u_max, unbounded_tail=False
                 - iv.mpf('0.5') * (1 + (1 + rel_B1_t) * (iv.mpf('0.55') / (Du_t * dl_t)) * (3 / (St ** 2)) + ReB2_t + r3_A) * (th_r_t ** 2))
         if dr_t.a < min_drop: min_drop = dr_t.a
 
-    assert float(max_G_pos) < 0, f"IVT failed on [{s_lo_s},{s_hi_s}]: {float(max_G_pos)}"
+    _check((float(max_G_pos) < 0), (f"IVT failed on [{s_lo_s},{s_hi_s}]: {float(max_G_pos)}"))
     return iv.mpf(min_clo), iv.mpf(max_chi), iv.mpf(min_drop), iv.mpf(max_K3), iv.mpf(max_del_fin), float(max_G_pos)
 
 # Sub-case G3-A1: s in (0, 2.0] — split at |del_fin| = 0.08 with local s in (0, 2.0] R_3 bound!
@@ -690,7 +696,7 @@ Del0_s2 = Del0_s2_D * D2
 r3_A1 = compute_R3_free(G0, D2, c_min_2, Du_2, u0_2, '0.0', '2.0', CW3_2_in, CW3_2_out, M_hi_2, mob_in_2, mob_out_2, Del0_s2, False, include_tail=False)
 c_lo_A1, c_hi_A1, c_drop_A1, K3_A1, del_A1, gA1 = cert_G3A_split('0.0', '2.0', Del0_s2, R0K_MAX * PI * iv.mpf('2.0') * D2 / iv.mpf('0.415'), False, r3_use=r3_A1)
 # Certify lam_* in [0.05, 3.00] on G3-A1: |log lam_*| <= te_hi * pi * 2.0 * 0.165 * (1/(2*0.415) + 1) <= 2.35 => lam_* in [0.09, 1.5]!
-assert (G0['te_hi'] * PI * iv.mpf('2.0') * iv.mpf('0.165') * (1 / (2 * iv.mpf('0.415')) + 1)).b < iv.log(iv.mpf(20)).a
+_check((G0['te_hi'] * PI * iv.mpf('2.0') * iv.mpf('0.165') * (1 / (2 * iv.mpf('0.415')) + 1)).b < iv.log(iv.mpf(20)).a)
 denom_A1_lo = ((PI ** 2) * ((1 + Del0_s2_D) ** 2)) / (ct_tau_min_D3 * D2 * iv.mpf('0.415')) + M_hi_2 * iv.sqrt(CTAU2_MIN / (CT_MIN ** 3)) * iv.mpf('0.415') / D2
 denom_A1_s2 = (PI / (CT_MIN * D2)) * (M_hi_2 * 4 + (1 + Del0_s2_D) ** 2) / 2
 X_min_A1 = G0['r_re0'] / iv_max_hi(denom_A1_lo, denom_A1_s2)
@@ -703,9 +709,9 @@ a_in_A1, a_in_far_A1, a_out_A1, e_cap_A1, _ = ep_pair_A1
 # On |del_fin| > 0.08 in G3-A1a, del_fin > +0.08 STRICTLY (since del_fin >= -del_neg_A1 >= -0.045!);
 # on t in [th_hit, pi] the 2 near m=1 poles cross into the y<0 outer branch, so use a_sep = min(a_in_A1, a_out_A1) capped at e_cap_A1 (#96 fix #1!):
 del_cut_A1 = iv.mpf('0.08')
-assert del_neg_A1.b < del_cut_A1.a
+_check(del_neg_A1.b < del_cut_A1.a)
 sep_A1 = 4 * PI * del_cut_A1
-assert sep_A1.b <= th_hit_A1.a
+_check(sep_A1.b <= th_hit_A1.a)
 e_opp_A1 = iv_min(iv_min(a_in_far_A1, a_out_A1) * PI, e_cap_A1)
 opp_fac_A1 = (1 + iv.exp(-e_opp_A1)) ** 2
 a_sep_A1 = iv_min(a_in_A1, a_out_A1)
@@ -724,7 +730,7 @@ rat_A1 = min(rat_A1a, rat_A1b)
 
 # Sub-case G3-A2: ALL s >= 2.0 (boxes [2.0, 10.0] PLUS explicit unbounded tail [10.0, infinity)!)
 c_lo_A2, c_hi_A2, c_drop_A2, K3_A2, del_A2, gA2 = cert_G3A_split('2.0', '10.0', Del0_all, CK2_MAX, unbounded_tail=True)
-assert (G0['te_hi'] * PI * iv.sqrt(iv.mpf('0.030') * iv.mpf('0.40')) * (1 / (2 * iv.mpf('0.47')) + 1)).b < iv.log(iv.mpf(3)).a
+_check((G0['te_hi'] * PI * iv.sqrt(iv.mpf('0.030') * iv.mpf('0.40')) * (1 / (2 * iv.mpf('0.47')) + 1)).b < iv.log(iv.mpf(3)).a)
 denom_A2_hi = ((PI ** 2) * ((D2 + Del0_all) ** 2)) / (c_min_2 * iv.sqrt(R3CK2_MAX * c_min_2) * iv.mpf('0.48')) + M_hi_2 * r02k_max_D * iv.mpf('0.515') / D2
 X_min_A2 = G0['r_re0'] / iv_max_hi(denom_A1_s2, denom_A2_hi)
 th_core_A2 = iv.mpf('2.05')
@@ -767,14 +773,14 @@ T2_B_ub = iv.mpf('0.5') * (1 + rel_B1_B) * inv_Du_B * (iv.mpf(1) / 6) / (s_min_B
 T3_B_ub = iv.mpf('0.25') * mult_B2_B * (inv_Du_B ** 2) * d_B * 5 / ((s_min_B ** 2 + 1) ** 2)
 R3_g1_B_ub = z3_ratio * r3_B * H_hi_B
 ivt_B_margin = T1_B_lo - (T2_B_ub + T3_B_ub + R3_g1_B_ub)
-assert ivt_B_margin.a > 0, f"G3-B IVT failed: T1={T1_B_lo}, err={T2_B_ub+T3_B_ub+R3_g1_B_ub}"
+_check((ivt_B_margin.a > 0), (f"G3-B IVT failed: T1={T1_B_lo}, err={T2_B_ub+T3_B_ub+R3_g1_B_ub}"))
 # Also certify |del_*| <= 0.80/tau for ALL tau >= 40 (proving |log lam_*| <= te_hi*0.80*1.02 <= 0.83 < log(3)!!):
 T1_B_lam = 2 * iv.mpf('0.80') * (mob_in_B * (s_min_B ** 2)) / (mob_in_B * (s_min_B ** 2) + dh_B ** 2) * (1 - r_drift_B)
 T2_B_lam = iv.mpf('0.5') * (1 + rel_B1_B) * inv_Du_B * (iv.mpf(1) / 6) * (PI ** 2) / (iv.mpf('40.0') * (Du_B ** 2))
 T3_B_lam = iv.mpf('0.25') * mult_B2_B * (inv_Du_B ** 2) * iv.mpf('0.80') * 5 / ((s_min_B ** 2 + 1) ** 2)
 R3_B_lam = z3_ratio * r3_B * (G0['te_hi'] / (mob_in_B * Du_B))
-assert (T1_B_lam - T2_B_lam - T3_B_lam - R3_B_lam).a > 0, "G3-B lam_*<=3 IVT failed!"
-assert (G0['te_hi'] * iv.mpf('0.80') * iv.mpf('1.02')).b < iv.log(iv.mpf(3)).a
+_check(((T1_B_lam - T2_B_lam - T3_B_lam - R3_B_lam).a > 0), ("G3-B lam_*<=3 IVT failed!"))
+_check((G0['te_hi'] * iv.mpf('0.80') * iv.mpf('1.02')).b < iv.log(iv.mpf(3)).a)
 
 err_del_B = (Del0_all + G0['C_D2'] * CK2_MAX * iv.mpf('0.2704')) * d_B
 del_f_B = d_B + err_del_B
@@ -812,7 +818,7 @@ CW3_C_in  = CW3_free_bound(GC, D1, ct_min_C, Del0_C, GC['T_in'])
 CW3_C_out = CW3_free_bound(GC, D1, ct_min_C, Del0_C, GC['T_c5'])
 d_lo_C = 1 - Del0_C
 # Certify lam_* in [0.75, 1.00] subset [0.05, 3.00] (since u_0 <= 0.42 < 0.50 => log(1/lam_*) <= te_hi*1.05/4 <= 0.27):
-assert (GC['te_hi'] * tau_C / 4).b < iv.log(iv.mpf(20)).a
+_check((GC['te_hi'] * tau_C / 4).b < iv.log(iv.mpf(20)).a)
 
 # Certified higher-pole sum & safe 2-pole valley factor for Case G3-C (u0 <= 0.42 < 1/(2*d_hi), ct/tau >= 36.28/1.05 >= 34.5!):
 E_higher_C = cert_E_higher(GC, D1, iv.mpf('0.001'), iv.mpf('0.42'), Del0_C, ct_min_C / tau_C, ct_tau_C, ct_min_C)
@@ -825,7 +831,7 @@ f_p_lo_C = (1 - 1 / ct_min_C) * (1 - 1 / (2 * ct_min_C))
 mob_in_C  = f_p_lo_C * (GC['S'] ** 4) * GC['te_lo'] * GC['sinc_in_sq']
 mob_out_C = f_p_lo_C * (GC['S'] ** 4) * GC['te_lo'] * GC['sinc_c5_sq']
 A_C = (d_lo_C * PI) ** 2
-assert (iv.sqrt(mob_in_C) * tau_C * iv.mpf('0.42')).b < iv.sqrt(A_C / 2).a
+_check((iv.sqrt(mob_in_C) * tau_C * iv.mpf('0.42')).b < iv.sqrt(A_C / 2).a)
 # 10-bin exact Riemann upper bound on inner integral at tau = tau_C:
 s_in_C = iv.mpf(0); du_in_C = iv.mpf('0.42') / 10
 for k in range(10):
@@ -897,12 +903,12 @@ dw_C = (1 + Del0_C) / (2 * ct_min_C)
 a_s_lo = GC['te_lo'] * (1 - dw_C) / ((1 + dw_C) ** 2)
 a_s_hi = GC['te_hi'] * (1 + dw_C) / ((1 - dw_C) ** 2)
 exp_s_lo = (PI ** 2) * ((1 - Del0_C) ** 2) / (a_s_hi * tau_C)  # >= 8.9!
-assert exp_s_lo.a > mp.mpf('8.5')
+_check(exp_s_lo.a > mp.mpf('8.5'))
 # Lower bound on I_1 / (sqrt(pi/tau)*e^{zeta_0(iy_s)}): integrate over |sqrt(tau)*x| <= X_s = 2.0:
 X_s = iv.mpf('2.0')
 kap_over_sqtau = (tau_C ** iv.mpf('2.5')) / CTAU2_MIN
 phi_s_max = (iv.mpf(4) / 3) * a_s_hi * (kap_over_sqtau / (2 * PI * GC['S'] * iv.cos(GC['al']) * (1 - dw_C))) * (X_s ** 3)
-assert phi_s_max.b < mp.mpf('0.10')
+_check(phi_s_max.b < mp.mpf('0.10'))
 # Lower bound on int_{-2}^{2} e^{-a_s_hi*t^2} dt via 40-bin Riemann sum:
 I1_core = iv.mpf(0)
 N_s = 40; dt_s = X_s / N_s
@@ -913,14 +919,14 @@ for j in range(N_s):
 c_re5_s = a_s_lo * GC['sinc_2c5'] / (1 + GC['T_c5'])
 n_lo_C = iv.mpf(max(N_G3.a, GC['n_min'].a))
 far_s_err_C = n_lo_C * (iv.mpf('1.05') ** (-n_lo_C / 2))
-assert far_s_err_C.b < mp.mpf('1e-12')
+_check(far_s_err_C.b < mp.mpf('1e-12'))
 I1_tail = 2 * iv.exp(-c_re5_s * (X_s ** 2)) / (2 * c_re5_s * X_s) + far_s_err_C
 c_I1_lo = (iv.cos(phi_s_max) * I1_core - I1_tail) / iv.sqrt(PI)
-assert c_I1_lo.a > mp.mpf('0.80')
+_check(c_I1_lo.a > mp.mpf('0.80'))
 # Upper bound on sum_{m >= 2} |I_m| / (sqrt(pi/tau)*e^{zeta_0(iy_s)}):
 rho_I = (1 / (iv.sqrt(2 * c_re5_s) * c_I1_lo) + far_s_err_C) * iv.exp(-exp_s_lo) / (1 - iv.exp(-exp_s_lo))
 c_v0_ratio = 2 * (1 + iv.mpf('0.5') * rho_I) / (1 - rho_I)
-assert c_v0_ratio.b < mp.mpf('2.05')
+_check(c_v0_ratio.b < mp.mpf('2.05'))
 
 # Exact proof of g_{1,fin}(0.42) > 0 for ALL tau in (0, 1.05] (#96 fix #3!):
 #   u_0 := max(u_*, u_floor) where g_{1,fin}(u_*) = 0 (if g_{1,fin}(u_floor) < 0, else u_floor).
@@ -928,11 +934,11 @@ assert c_v0_ratio.b < mp.mpf('2.05')
 #   -g_{1,fin}(0+) / tau^2 <= C_D0*tau_C^2/((1-Del0_C)*40) + (1+rho_I)*(sqrt(pi/c_re5_s)*tau_C^{-2.5} + far_s_err_C*tau_C^{-2})*exp(-exp_s_lo)
 #                          <  c_lo_C * r_re0 * 0.42^2 / (2*pi^2) <= (g_{1,fin}(0.42) - g_{1,fin}(0+)) / tau^2,
 #   certifying u_* < 0.42, hence u_0 in [u_floor, 0.42] AND g_{1,fin}(u_0) >= 0 (with g_{1,fin}(u_0) = 0 whenever u_0 > u_floor)!
-assert exp_s_lo.a > mp.mpf('2.5')
+_check(exp_s_lo.a > mp.mpf('2.5'))
 g1_042_gain_div_t2 = c_lo_C * GC['r_re0'] * (iv.mpf('0.42') ** 2) / (2 * (PI ** 2))
 neg_g1_0_div_t2_ub = (GC['C_D0'] * (tau_C ** 2) / ((1 - Del0_C) * CTAU2_MIN)
                       + (1 + rho_I) * (iv.sqrt(PI / c_re5_s) * (tau_C ** (-iv.mpf('2.5'))) + far_s_err_C / (tau_C ** 2)) * iv.exp(-exp_s_lo))
-assert g1_042_gain_div_t2.a > neg_g1_0_div_t2_ub.b, f"g1(0.42) > 0 failed: {g1_042_gain_div_t2} vs {neg_g1_0_div_t2_ub}"
+_check((g1_042_gain_div_t2.a > neg_g1_0_div_t2_ub.b), (f"g1(0.42) > 0 failed: {g1_042_gain_div_t2} vs {neg_g1_0_div_t2_ub}"))
 
 # Exact 5-line v = 0..u_0 valley drop bound on [th_hit, pi] (including exact D = -1 residue term at u_0 = 0+ & T(u) > 0.05 far tail!):
 far_W2_C = ((PI ** 2) / 6) * far_r5_C * (3 * ((2 * GC['te_hi'] * tau_C) ** 2) / ((2 * PI * d_lo_C) ** 4) + 8 * GC['te_hi'] * tau_C * GC['thc_1ms'] / ((2 * PI * d_lo_C) ** 3))
@@ -940,7 +946,7 @@ d_lam_th_ub = -(1 - (s_max_C ** 2) - 2 * Del0_C) + (1 + rel_B1_C) * (tau_C / (6 
 slope_drop_C = (-d_lam_th_ub) * GC['r_re0']
 res_drop_C = c_v0_ratio * (GC['C_D0'] * (tau_C ** 2) / (1 - Del0_C)) / iv_min(ct_tau_C * (iv.mpf('0.42') ** 2), (c_u ** 2) * iv.sqrt(CTAU2_MIN) / (tau_C ** iv.mpf('1.5')))
 c_drop_tau_u02 = slope_drop_C - c_v0_ratio * c_hi_C * GC['te_hi'] * tau_C / (2 * (PI ** 2)) - res_drop_C
-assert c_drop_tau_u02.a > mp.mpf('0.60'), f"c_drop_tau_u02 too small: {c_drop_tau_u02}"
+_check((c_drop_tau_u02.a > mp.mpf('0.60')), (f"c_drop_tau_u02 too small: {c_drop_tau_u02}"))
 
 drop_floor_C = c_drop_tau_u02 * ct_tau_C * (iv.mpf('0.42') ** 2)
 sqrt_drop_C = c_drop_tau_u02 * (c_u ** 2) * PI * iv.sqrt(2) / tau_C
@@ -956,18 +962,18 @@ def ep_in_C_for_f(f_eff):
     d_st1 = (2 * PI * iv.mpf('0.42') * (1 - Del0_C) - th_eff) / (2 * PI * (1 + Del0_C) + 2 * GC['te_hi'] * tau_C * iv.mpf('0.42'))
     ep1 = GC['c_rein'] * ct_tau_C * (2 * iv.mpf('0.42') * d_st1 - d_st1 ** 2) / (1 + Del0_C)
     rho = ((2 - f_eff) * PI - 2 * PI * Del0_C) / (2 * PI * (1 + Del0_C) + 2 * GC['te_hi'] * tau_C * iv.mpf('0.42'))
-    assert rho.a > 0 and rho.b < 1
+    _check(rho.a > 0 and rho.b < 1)
     ep2 = GC['c_rein'] * (2 * rho - rho ** 2) * (c_u ** 2) * iv.sqrt(CTAU2_MIN) / ((tau_C ** iv.mpf('1.5')) * (1 + Del0_C))
     return iv_min(ep1, ep2)
 ep_C1_out = solve_out_neg_E(GC, D1, iv.mpf('0.42'), iv.mpf('0.42'), Del0_C, ct_min_C / tau_C, ct_tau_C, ct_min_C, PI - th_core_Cmax)
-assert (2 * PI * (1 + Del0_C) * (iv.sqrt(iv.mpf('1.70')) - 1) + iv.mpf('0.35')).b < ((1 / iv.mpf('0.42') - f_core_C) * PI).a
+_check((2 * PI * (1 + Del0_C) * (iv.sqrt(iv.mpf('1.70')) - 1) + iv.mpf('0.35')).b < ((1 / iv.mpf('0.42') - f_core_C) * PI).a)
 ep_C2_out = GC['c_re5'] * iv.mpf('0.70') * (c_u ** 2) * iv.sqrt(CTAU2_MIN) / ((tau_C ** iv.mpf('1.5')) * iv.mpf('1.02') * (1 + Del0_C))
 # Explicit 50-digit iv certification of ALL 3 constants (T_c5, 1.02, 0.35) + u*th_c <= 0.080 in ep_C2_out (#96 fix #4 + #106 fix #5!):
-assert (GC['gam'] * (iv.mpf('0.42') ** 2) * iv.mpf('1.70')).b < GC['T_c5'].a
-assert (iv.sqrt(iv.mpf('1.70')) * iv.mpf('0.42') * GC['thc_hi']).b <= mp.mpf('0.080')
-assert (1 + GC['te_str'] * ep_C2_out / (4 * (PI ** 2) * (1 + Del0_C) * (ct_min_C / tau_C))).b <= mp.mpf('1.02')
-assert (GC['te_hi'] * iv.sqrt(iv.mpf('1.70')) * ep_C2_out / (PI * (ct_min_C / tau_C))
-        + GC['te_str'] * (ep_C2_out ** 2) * (tau_C ** iv.mpf('5.25')) / (4 * (PI ** 2) * c_u * (CTAU2_MIN ** iv.mpf('1.75')))).b <= mp.mpf('0.35')
+_check((GC['gam'] * (iv.mpf('0.42') ** 2) * iv.mpf('1.70')).b < GC['T_c5'].a)
+_check((iv.sqrt(iv.mpf('1.70')) * iv.mpf('0.42') * GC['thc_hi']).b <= mp.mpf('0.080'))
+_check((1 + GC['te_str'] * ep_C2_out / (4 * (PI ** 2) * (1 + Del0_C) * (ct_min_C / tau_C))).b <= mp.mpf('1.02'))
+_check((GC['te_hi'] * iv.sqrt(iv.mpf('1.70')) * ep_C2_out / (PI * (ct_min_C / tau_C))
+        + GC['te_str'] * (ep_C2_out ** 2) * (tau_C ** iv.mpf('5.25')) / (4 * (PI ** 2) * c_u * (CTAU2_MIN ** iv.mpf('1.75')))).b <= mp.mpf('0.35'))
 ep_C_in   = ep_in_C_for_f(f_core_C)
 ep_C_in_0 = ep_in_C_for_f(iv.mpf(0))
 ep_C_out  = iv_min(ep_C1_out, ep_C2_out)
@@ -981,7 +987,7 @@ ep_C_opp = solve_out_neg_E(GC, D1, iv.mpf('0.0'), iv.mpf('0.42'), Del0_C, ct_min
 V_BUMP_C_full = V_BUMP_C * ((1 + iv.exp(-ep_C_opp)) ** 2)
 ep_C = iv_min(ep_C_in, ep_C_out)
 Z_core_C2 = f_core_C * iv.sqrt(iv.mpf('0.5') * (c_u ** 2) * iv.sqrt(CTAU2_MIN) / (tau_C ** iv.mpf('1.5')))
-assert Z_core_C2.a > mp.mpf('2.50')
+_check(Z_core_C2.a > mp.mpf('2.50'))
 
 X_min_C = ct_tau_C / (2 * (PI ** 2))
 print(f"  [G3-C] Del0<={float(Del0_C.b):.5f}, R3<={float(R3_C.b):.4f}, c=[{float(c_lo_C.a):.3f},{float(c_hi_C.b):.3f}], g1_mis<={float(g1_mis_C.b):.4f}")

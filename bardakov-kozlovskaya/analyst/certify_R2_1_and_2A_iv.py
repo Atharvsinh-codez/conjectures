@@ -15,6 +15,12 @@ COMPLETE 50-DIGIT OUTWARD-ROUNDED INTERVAL (mpmath.iv) CERTIFICATION OF:
 import mpmath as mp
 from mpmath import iv
 
+
+def _check(cond, msg=""):
+    if not cond:
+        raise SystemExit(f"VERIFICATION FAILED: {msg}" if msg else "VERIFICATION FAILED")
+
+
 iv.dps = 50
 mp.mp.dps = 50
 PI = iv.pi
@@ -26,7 +32,7 @@ print("LEMMA R2.1: UNIVERSAL REGIME 2 PERTURBATION (n >= 132, kappa < 2.5)")
 print("==========================================================================")
 # 1. Angle bounds: sin(alpha_1) < kap0 / (2*pi)
 alpha_max = iv.mpf('0.409284')
-assert float((iv.sin(alpha_max) - KAP0 / (2 * PI)).a) > 0
+_check(float((iv.sin(alpha_max) - KAP0 / (2 * PI)).a) > 0)
 theta_c_max = alpha_max / 2
 cos_2jc_min = iv.cos(2 * alpha_max)
 S_a = iv.sin(alpha_max) / alpha_max
@@ -49,7 +55,7 @@ Rz_Ry_max = iv.exp(-PI * cot_half_alpha)
 #         >= (4*pi^2 * S_a / kap) * ((alpha_max/2)*cot(alpha_max/2)) =: C_exp / kap!
 xcot_half = (alpha_max / 2) * cot_half_alpha
 C_exp = 4 * (PI ** 2) * S_a * xcot_half
-assert float(C_exp.a) > 37.8
+_check(float(C_exp.a) > 37.8)
 
 # (e) Universal bound on (1/theta_c) * (R_z/R_y) AND (1/theta_c) * (R_z/R_y)^2 for ALL n >= 132, kap < 2.5!
 #     Split psi_j <= 2*theta_c vs psi_j > 2*theta_c:
@@ -60,7 +66,7 @@ assert float(C_exp.a) > 37.8
 #     - If psi_j > 2*theta_c: r_3/r_2 < sin(theta_c)/sin(2*theta_c) <= r3_r1_max => R_z/R_y < r3_r1_max^n,
 #       while 1/theta_c = n/(c*pi) <= n/(2*pi), and (n/(2*pi))*r3_r1_max^n is decreasing for n >= 132!
 c_th = 2 * PI * xcot_half / 3
-assert float((1 / theta_c_max).a) > float((1 / c_th).b)
+_check(float((1 / theta_c_max).a) > float((1 / c_th).b))
 inv_th_RzRy_case1 = (1 / theta_c_max) * iv.exp(-c_th / theta_c_max)
 inv_th_RzRy_case2 = (N0 / (2 * PI)) * (r3_r1_max ** N0)
 inv_th_RzRy_max = iv.mpf(max(inv_th_RzRy_case1.b, inv_th_RzRy_case2.b))
@@ -76,9 +82,9 @@ print(f"  (1/theta_c) * (R_z/R_y) <= {float(inv_th_RzRy_max.b):.3e} (UNIFORMLY F
 #    Choose rho_x = 1e-40 (note R_y * R_z <= 1.5e-45 << rho_x*(1-rho_x)*(1-Ry_max-rho_x)),
 #    and u_y = 1.001 * R_z/R_y (<= 2.7e-7)!
 rho_x_1 = iv.mpf('1e-40')
-assert float((rho_x_1 * (1 - rho_x_1) * (1 - Ry_max - rho_x_1) - Ry_max * Rz_max).a) > 0
+_check(float((rho_x_1 * (1 - rho_x_1) * (1 - Ry_max - rho_x_1) - Ry_max * Rz_max).a) > 0)
 u_y_1 = iv.mpf('1.001') * Rz_Ry_max
-assert float((u_y_1 * (1 - u_y_1) * (1 - Ry_max - u_y_1 * Ry_max) - Rz_Ry_max).a) > 0
+_check(float((u_y_1 * (1 - u_y_1) * (1 - Ry_max - u_y_1 * Ry_max) - Rz_Ry_max).a) > 0)
 bar_dy_1 = (u_y_1 + rho_x_1) / (1 - rho_x_1)
 L_dy_1 = -iv.log(1 - bar_dy_1)
 bar_dz_1 = 1 / (((1 - rho_x_1) ** 3) * (1 - bar_dy_1)) - 1
@@ -109,7 +115,7 @@ C1 = iv.mpf(42)
 K_jc = (C1 / (2 * (PI ** 4) * (S_a ** 4))) ** (iv.mpf(1) / 3)
 c_se = 2 * xcot_half / K_jc
 n_dec_thresh = (3 / c_se) ** 3
-assert float(n_dec_thresh.b) < 132.0
+_check(float(n_dec_thresh.b) < 132.0)
 n_RzRy_42 = N0 * iv.exp(-c_se * (N0 ** (iv.mpf(1) / 3)))
 # For lam <= 3 inside c*kap^2 < 42: R_z*lam replaces R_z, so u_y <= 3.01 * R_z/R_y <= 3.01e-7!
 # And |F_1*F_2 - 1| on |w| = lam <= 3: t_1 <= 3*t_1_max, t_2 <= 3*t_2_max!
@@ -132,8 +138,8 @@ z3_part = sum(iv.mpf(1) / (iv.mpf(m) ** 3) for m in range(1, M_z3 + 1))
 z3_tail = iv.mpf([(iv.mpf(1) / (2 * (iv.mpf(M_z3 + 1) ** 2))).a, (iv.mpf(1) / (2 * (iv.mpf(M_z3) ** 2))).b])
 zeta3_iv = z3_part + z3_tail
 t0_iv = iv.mpf(['1.59362426', '1.59362427'])
-assert float(((2 - iv.mpf(t0_iv.a))*iv.exp(iv.mpf(t0_iv.a)) - 2).a) > 0
-assert float(((2 - iv.mpf(t0_iv.b))*iv.exp(iv.mpf(t0_iv.b)) - 2).b) < 0
+_check(float(((2 - iv.mpf(t0_iv.a))*iv.exp(iv.mpf(t0_iv.a)) - 2).a) > 0)
+_check(float(((2 - iv.mpf(t0_iv.b))*iv.exp(iv.mpf(t0_iv.b)) - 2).b) < 0)
 M_g_iv = (t0_iv ** 2) / (iv.exp(t0_iv) - 1)
 
 f = iv.mpf('0.26')
@@ -151,7 +157,7 @@ int_tail = (L_min / C1) * (N0 / (2 * c_int * (N0 / 2 - 1))) * ((1 + x_half) ** (
 S_int = (2 / (1 - a_half)) * (a_half + int_tail)
 B_2A = S1 + S2 + S_mid + S_int
 cos_B_2A = iv.cos(B_2A)
-assert float(B_2A.b) < float((PI / 2).a)
+_check(float(B_2A.b) < float((PI / 2).a))
 
 # 2. COMPLETE PERTURBATION AUDIT ON |w| = 1 FOR SUB-REGIME 2A:
 # (a) Delta_3 = F_3(w) / F_3^{pure}(w) - 1:
@@ -278,7 +284,7 @@ osc_const_lg2 = 2 * (iv.log((1 + iv.exp(-T_lg2)) / (1 - iv.exp(-T_lg2)))
 
 C_osc_tot = C_osc_sm + C_osc_lg1
 osc_const_tot = osc_const_sm + osc_const_lg2
-assert float(C_osc_tot.b) < float(C_exp_pert.a), "C_osc_tot MUST be strictly less than C_exp_pert!"
+_check((float(C_osc_tot.b) < float(C_exp_pert.a)), ("C_osc_tot MUST be strictly less than C_exp_pert!"))
 
 # Final Delta_B ratio bound:
 #   (int |Delta_B| |F_3^pure|) / (int (2-2cos) |F_3^pure|)
@@ -306,4 +312,4 @@ print(f"  Delta_123 (F_1*F_2*F_3/F_3^pure - 1) <= {float(Delta_123_max.b):.3e}")
 print(f"  Oscillation exponent: C_osc_tot <= {float(C_osc_tot.b):.3f} << C_exp_pert >= {float(C_exp_pert.a):.3f} (margin {float((C_exp_pert - C_osc_tot).a):.2f}/kap!)")
 print(f"  osc_const_tot <= {float(osc_const_tot.b):.4f} => Delta_B ratio <= {float(bdy_ratio_max.b):.3e}")
 print(f"  FINAL 50-DIGIT CERTIFIED SUB-REGIME 2A MARGIN: >= {float(margin_2A.a):+.6f} > 0 !!")
-assert float(margin_2A.a) > 0.20
+_check(float(margin_2A.a) > 0.20)

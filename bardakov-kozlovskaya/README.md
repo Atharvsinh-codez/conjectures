@@ -2,13 +2,13 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24601452.svg)](https://doi.org/10.5281/zenodo.24601452)
 
-> **Status: ✅ SOLVED & 100% INDEPENDENTLY VERIFIED (2026-11-27)**  
+> **Status: ✅ SOLVED & ADVERSARIALLY AUDITED (HARDENED UNDER `python -O`, 2026-11-29)**  
 > **Published Preprint (Zenodo DOI):** [*A universal sign law and slice real-rootedness for even-order multivalued group polynomials*](https://zenodo.org/records/24601452) (`doi:10.5281/zenodo.24601452`) · [LaTeX Source (`paper/main.tex`)](paper/main.tex)  
 > **Authors:** **[Atharvsinh Jadav](https://athrix.me/)** ([X `@athrix_codes`](https://x.com/athrix_codes) · [GitHub `Atharvsinh-codez`](https://github.com/Atharvsinh-codez)), with the **Gemini 4 Neon Extra High multi-agent research swarm**  
 > **Source Problem:** V. G. Bardakov & T. A. Kozlovskaya, *Multivalued groups and Newton polyhedron*, [arXiv:2305.07261](https://arxiv.org/abs/2305.07261) (May 2023), Conjecture 3.3(2); *Sib. Elektron. Mat. Izv.* **20**:2 (2023), 1590–1596  
 > **Upstream Tracking:** [`1337isnot1337/solved-conjectures` Issue #174](https://github.com/1337isnot1337/solved-conjectures/issues/174) · [MathDB #358383](https://mathdb.com/p/358383/conjecture-on-coefficients-of-multivalued-group-polynomials)
 
-This directory contains the complete, unconditionally proved, and 100% independently verified resolution of **Bardakov–Kozlovskaya Conjecture 3.3(2)** — proved via a strictly stronger structural result, **The Jadav Sign-Law & Real-Rootedness Theorem** — together with all **6 manuscripts** and all **182 Python verification and research scripts (32,715 lines)**.
+This directory contains the complete, adversarially audited computer-assisted proof of **Bardakov–Kozlovskaya Conjecture 3.3(2)** — proved via the **Universal Sign Law and Slice Real-Rootedness Theorem** (sign pattern $(-1)^{b(c+1)+c}$ first recorded in [Issue #174](https://github.com/1337isnot1337/solved-conjectures/issues/174) on 21 November 2026) — together with all **6 manuscripts** and all **182 Python verification and research scripts (32,715 lines)**.
 
 ---
 
@@ -18,12 +18,12 @@ For every positive integer $n$, the defining symmetric homogeneous degree-$n$ in
 $$p_n(x, y, z) := \prod_{k=0}^{n-1}\Bigl(z - (-1)^n(\alpha + \zeta^k \beta)^n\Bigr) = \sum_{\substack{a,b,c \ge 0 \\ a + 2b + 3c = n}} c_{a,b,c}^{(n)}\, e_1^a e_2^b e_3^c,$$
 where $\alpha^n = x$, $\beta^n = y$, $\zeta = e^{2\pi i/n}$, and $e_1 = x+y+z$, $e_2 = xy+yz+zx$, $e_3 = xyz$.
 
-- **Bardakov–Kozlovskaya Conjecture 3.3(2) (2023):** *For every even integer $n = 2m \ge 2$ and every admissible triple $(a, b, c) \in \mathbb{Z}_{\ge 0}^3$ with $a + 2b + 3c = 2m$, the coefficient $c_{a,b,c}^{(2m)}$ is nonzero.* (Part (1), prime-power divisibility, was already resolved via Buchstaber–Kornev 2025/2026 and resultant Frobenius reduction; resolving Part (2) completely closes Conjecture 3.3.)
+- **Bardakov–Kozlovskaya Conjecture 3.3(2) (2023):** *For every even integer $n = 2m \ge 2$ and every admissible triple $(a, b, c) \in \mathbb{Z}_{\ge 0}^3$ with $a + 2b + 3c = 2m$, the coefficient $c_{a,b,c}^{(2m)}$ is nonzero.* (Part (1) follows as a short corollary of Buchstaber–Kornev’s Wendt determinant formula and prime-order $n^4$-divisibility for primes $n \ge 5$, [arXiv:2505.04296](https://arxiv.org/abs/2505.04296) / *Sb. Math.* **217**:8 (2026), also noted in Issue #174; resolving Part (2) completely closes Conjecture 3.3.)
 
 For each $0 \le c \le \lfloor 2m/3 \rfloor$, define the univariate $c$-slice polynomial of degree $D_c := \lfloor (2m - 3c)/2 \rfloor$ by
 $$Q_c^{(2m)}(1, u) := \sum_{b=0}^{D_c} c_{2m-3c-2b,\, b,\, c}^{(2m)}\, u^b.$$
 
-### Theorem 1.1 (The Jadav Sign-Law & Real-Rootedness Theorem — [`PROOF.md`](PROOF.md))
+### Theorem 1.1 (Universal Sign Law and Slice Real-Rootedness Theorem — [`PROOF.md`](PROOF.md))
 
 For every even integer $n = 2m \ge 2$:
 
@@ -41,7 +41,7 @@ For every even $n = 2m \ge 2$ and every $(a, b, c) \in \mathbb{Z}_{\ge 0}^3$ wit
 
 ## 2. Ten-Component Verified Proof Architecture & Margins
 
-Every one of the **10 proof components** was independently audited line-by-line and executed by `@verifier` with exit code `0` and zero remaining defects (full audit ledger, including all **17 adversarial soundness bugs** caught and patched across 4 audit rounds, in [`AUDIT.md`](AUDIT.md)):
+Every one of the **10 proof components** passed internal adversarial line-by-line audit by `@verifier` and executes with explicit nonzero-exit checks active under `python -O` with exit code `0` and zero remaining defects (full audit ledger, including all **17 adversarial soundness bugs** caught and patched across 4 audit rounds, in [`AUDIT.md`](AUDIT.md)):
 
 | # | Proof Component | Exact Domain | Method / Arithmetic | Worst Certified Margin | Master Script |
 |---:|---|---|---|---|---|
@@ -64,15 +64,16 @@ All certified `.py` scripts are stored byte-for-byte unchanged with `.gitattribu
 
 | Certified Script | Role | Verified Runtime | SHA-256 Checksum |
 |---|---|---:|---|
-| [`algebra/certify_G2_D0.py`](algebra/certify_G2_D0.py) | Piece G2 ($D=0$ Major Arcs, 50-dps `iv`) | 200.6s | `B241F6C3C5ADEF5F560F49DEEB75944AF9EC00B46862D1359A65015B8D40C037` |
-| [`algebra/certify_G1_minor.py`](algebra/certify_G1_minor.py) | Piece G1 (Dirichlet Minor Arcs, 50-dps `iv`) | 755.4s | `F3EDAABAD4E69D78BD8CC7DD673E872D266A2E4920CE15C5A6F532E3C6D42186` |
-| [`analyst/certify_G3_ABC_full_iv.py`](analyst/certify_G3_ABC_full_iv.py) | Piece G3 Cases A1, A2, B, C (50-dps `iv`) | 29.8s | `7727BD251CE9AE60510FF2D7C24F546A1093CF299FC71E2C25F958E0BFDB3642` |
-| [`analyst/certify_G3_D_full_iv.py`](analyst/certify_G3_D_full_iv.py) | Piece G3 Case D (D1/D2/D3, 37 $\tau$-slices, 50-dps `iv`) | 3054.6s (`--workers 3`) | `4479818E725B262DDAB836D4656C1DC266F71EA6F7873E6D96536B725F6DDD19` |
-| [`analyst/certify_R2_1_and_2A_iv.py`](analyst/certify_R2_1_and_2A_iv.py) | Lemma R2.1 & Sub-regime 2A (50-dps `iv`) | 0.3s | `E370D06B1ED07E9ED9554056A2CB1E8E03B0DE0C3A161151B2EA3EE3C55BC4E3` |
-| [`analyst/certify_R2_3_iv.py`](analyst/certify_R2_3_iv.py) | Sub-regime 2C-Upgrade (50-dps `iv`) | 13.1s | `646B958B5A04A70837F3511D75356F4BC03CF51BD3BE126181B102BE3B02BACB` |
-| [`algebra/verify_regime1_complete.py`](algebra/verify_regime1_complete.py) | Closed-form Regime 1 + 13,006 checks | ~2s | `F2F3D6FAD49FFD2C0BF16A470E2AFE030C759C1CAC5902173BAAB7D1E7807785` |
-| [`verify/engine.py`](verify/engine.py) | Exact integer base ($n=2..84$, SymPy/Wendt cross-checks) | ~2s | `B8FB9F46F68B786A1E79EA20F916868F2CB370CA0DAA3FD240A138684FE4B84D` |
-| [`verify/fast_certify_140.py`](verify/fast_certify_140.py) | Exact integer $S_3$-Kronecker base ($n=86..130$) | ~120s | `B14C6C8B50EF8358DEB01CEFF5F25902ABED456B59D82AED440702D2E1CB5B76` |
+| [`algebra/certify_G2_D0.py`](algebra/certify_G2_D0.py) | Piece G2 ($D=0$ Major Arcs, 50-dps `iv`) | 200.6s | `37D3DBB087B0BDED46E718545F32D2873DD5503AAD1AEF0BC2D9D01FC1EB7BF3` |
+| [`algebra/certify_G1_minor.py`](algebra/certify_G1_minor.py) | Piece G1 (Dirichlet Minor Arcs, 50-dps `iv`) | 755.4s | `640293B7D51E0B2B03196A51A08C8DAD610072A4AD535ABF099C12B0CB198CA9` |
+| [`analyst/certify_G3_ABC_full_iv.py`](analyst/certify_G3_ABC_full_iv.py) | Piece G3 Cases A1, A2, B, C (50-dps `iv`) | 29.8s | `5ACBB35A3E2540488F8737998CB5119709804DC4EFCA91095AE5F486CDC00438` |
+| [`analyst/certify_G3_D_full_iv.py`](analyst/certify_G3_D_full_iv.py) | Piece G3 Case D (D1/D2/D3, 37 $\tau$-slices, 50-dps `iv`) | 3054.6s (`--workers 3`) | `BCD90F1E106C2F7510169CA16F1F774F53A520199BA5D16EE3F3CC29953BCA1C` |
+| [`analyst/certify_R2_1_and_2A_iv.py`](analyst/certify_R2_1_and_2A_iv.py) | Lemma R2.1 & Sub-regime 2A (50-dps `iv`) | 0.3s | `A9EE39ED18A89FAF019666C4FB8446ED66E1D5D7AFA5464197CED7213E6E9526` |
+| [`analyst/certify_R2_3_iv.py`](analyst/certify_R2_3_iv.py) | Sub-regime 2C-Upgrade (50-dps `iv`) | 13.1s | `86D43338863277F7903172C62858DD128C86418585539580C35C2DBA1B903546` |
+| [`algebra/verify_regime1_complete.py`](algebra/verify_regime1_complete.py) | 50-dps `mpmath.iv` Regime 1 ($\kappa_0=3.0$ & $2.5$) + 13,006 checks | ~2s | `B4BDE16E720BE5FC1FCF4F953FC43951E3A1F2181A99034AA62D4534AEB443F5` |
+| [`verify/engine.py`](verify/engine.py) | Exact integer base ($n=2..60$, SymPy/Wendt cross-checks) | ~2s | `833B8F47433F3636E1767812CA6039A4BDB9B145AF75268430764EB553AA0870` |
+| [`verify/stress_to_84.py`](verify/stress_to_84.py) | Exact integer base ($n=62..84$, plus $n=90,100$ spot checks) | ~100s | `81CB7E35DA7E6EA2B1E6B9A517A330C84D5B56D16DF45FE298BD9D70FA1AD219` |
+| [`verify/fast_certify_140.py`](verify/fast_certify_140.py) | Exact integer $S_3$-Kronecker base ($n=86..130$) | ~120s | `BFA42A2A9D6D5C69E226754F7EF68C0C698450B0BE3D1992152DB6D8D3339A32` |
 
 ---
 
@@ -80,7 +81,8 @@ All certified `.py` scripts are stored byte-for-byte unchanged with `.gitattribu
 
 ### Proof & Audit Manuscripts (LaTeX Paper + 6 `.md` files)
 - **[`paper/main.tex`](paper/main.tex)** *(Zenodo preprint [`doi:10.5281/zenodo.24601452`](https://zenodo.org/records/24601452))* — Standalone Overleaf-ready LaTeX research paper with 5 TikZ figures, 4 tables, and Appendices A-C.
-- **[`PROOF.md`](PROOF.md)** *(475 lines)* — Complete, self-contained master proof manuscript (Theorem 1.1 & Corollary 1.2).
+- **[`PROOF.md`](PROOF.md)** — Complete, self-contained master proof manuscript (Theorem 1.1 & Corollary 1.2, including the explicit Theorem 3.2 multiplicity proof).
+- **[`REGIME2_DERIVATIONS.md`](REGIME2_DERIVATIONS.md)** — Self-contained written proof of all Regime 2 inequalities, monotonicity reductions, box passage, Euler–Maclaurin & Poisson remainders, algebraic proofs of all four finite-$n$ IBP identities, and the Piece G2 $q \ge 2$ (`+0.00176348`) margin derivation.
 - **[`AUDIT.md`](AUDIT.md)** — Independent `@verifier` sign-off report covering all 10 proof components, all 17 adversarial soundness bugs caught & fixed, and SHA-256 hashes.
 - **[`ALGEBRA_ROUTE.md`](ALGEBRA_ROUTE.md)** — Detailed algebraic derivations of Resultants, all 4 Boundaries, Closed-Form Regime 1, and Piece G2 Lemmas G2.1–G2.7.
 - **[`ANALYTIC_ROUTE.md`](ANALYTIC_ROUTE.md)** — Detailed analytic derivations of Lemma R2.1, Sub-regimes 2A & 2C-Upgrade, and Piece G3 ($D \ne 0$ Major Arcs) Sub-Lemmas G3.1–G3.4.
@@ -106,29 +108,33 @@ Requirements: **Python 3.10+** with `mpmath`, `sympy`, `numpy`, and `scipy`.
 pip install mpmath sympy numpy scipy
 ```
 
-### Quick Smoke Checks (< 30 seconds total, run from repository root)
+### Quick Load-Bearing Smoke Suite (< 25 seconds total, active under `python -O`, run from repository root)
 ```bash
-# 1. Exact 3-way convention verification (resultant vs Wendt det vs Newton engine)
-python bardakov-kozlovskaya/verify/engine.py
+# 1. Exact symbolic/boundary Theorems 3.1-3.5 & 80-digit Theorem 4.2 identity
+python -O bardakov-kozlovskaya/algebra/probe_depressed_cubic.py
+python -O bardakov-kozlovskaya/algebra/verify_c1_and_probe_c2.py
+python -O bardakov-kozlovskaya/algebra/verify_exact_identities_mp.py
 
-# 2. Closed-form Regime 1 (all 6 subcases + 13,006 finite-n checks)
-python bardakov-kozlovskaya/algebra/verify_regime1_complete.py
+# 2. Exact integer engine (n = 2..60 + SymPy/Wendt cross-checks)
+python -O bardakov-kozlovskaya/verify/engine.py
 
-# 3. Lemma R2.1 + Sub-regime 2A (50-digit mpmath.iv, ~0.3s)
-python bardakov-kozlovskaya/analyst/certify_R2_1_and_2A_iv.py
+# 3. 50-digit outward-rounded Regime 1 (kappa_0 = 3.0 & load-bearing 2.5 + 13,006 checks)
+python -O bardakov-kozlovskaya/algebra/verify_regime1_complete.py
 
-# 4. Sub-regime 2C-Upgrade (50-digit mpmath.iv, ~13s)
-python bardakov-kozlovskaya/analyst/certify_R2_3_iv.py
+# 4. Lemma R2.1 + Sub-regime 2A (50-digit mpmath.iv, ~0.3s)
+python -O bardakov-kozlovskaya/analyst/certify_R2_1_and_2A_iv.py
 
-# 5. All 32 extreme finite-n Piece G3 stress corners (up to n = 9.85e7)
-python bardakov-kozlovskaya/analyst/verify_G3_empirical_corners.py
+# 5. Sub-regime 2C-Upgrade (50-digit mpmath.iv, ~13s)
+python -O bardakov-kozlovskaya/analyst/certify_R2_3_iv.py
 ```
+*(Optional empirical diagnostic, non-load-bearing and outside the proof chain: `python -O bardakov-kozlovskaya/analyst/verify_G3_empirical_corners.py`.)*
 
 ### Full End-to-End 50-Digit `mpmath.iv` & Exact Integer Certification
 ```bash
-# Finite exact integer base: n = 2..84 (9,464 coeffs) and n = 86..130 (23,953 coeffs)
-python bardakov-kozlovskaya/verify/stress_to_84.py
-python bardakov-kozlovskaya/verify/fast_certify_140.py
+# Finite exact integer base: n = 2..60 (engine.py), n = 62..84 (stress_to_84.py), n = 86..130 (fast_certify_140.py)
+python -O bardakov-kozlovskaya/verify/engine.py
+python -O bardakov-kozlovskaya/verify/stress_to_84.py
+python -O bardakov-kozlovskaya/verify/fast_certify_140.py
 
 # Piece G2 (D = 0 Major Arcs, ~201s)
 python bardakov-kozlovskaya/algebra/certify_G2_D0.py

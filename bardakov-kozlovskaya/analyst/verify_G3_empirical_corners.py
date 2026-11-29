@@ -11,12 +11,18 @@ EMPIRICAL FINITE-n CROSS-CHECK OF PIECE G3 ACROSS 36 EXTREME CORNERS:
 import numpy as np
 from math import pi, sin, cos, log, exp, sqrt, gcd
 
+
+def _check(cond, msg=""):
+    if not cond:
+        raise SystemExit(f"VERIFICATION FAILED: {msg}" if msg else "VERIFICATION FAILED")
+
+
 C_DEL0_CERT = 0.006374
 
 def check_corner(label, c, j, r0, target_kap):
     p0 = round(r0 * j / c)
     D = r0 * j - c * p0
-    assert D != 0 and gcd(p0, r0) == 1 and j >= c + 1
+    _check(D != 0 and gcd(p0, r0) == 1 and j >= c + 1)
     n_est = int(round(2.0 * pi * pi * j * (j + c) / (c * target_kap)))
     n = max(1008, 2 * ((n_est + 1) // 2))
     while 3 * c > n - 3 or j > n // 2 - (c + 1) // 2 - (1 if c % 2 == 0 else 0):
@@ -26,20 +32,20 @@ def check_corner(label, c, j, r0, target_kap):
     ct = c / r0; tau = c * r0 * kap
     r0k = r0 * kap; ck2 = c * kap * kap; r3ck2 = (r0 ** 3) * ck2; ct_tau2_D4 = ct * tau * tau / (D ** 4)
     in_G3 = (ct >= 10 * D * D - 1e-9) and (r0k <= 0.45 + 1e-9) and (r3ck2 <= 60.0 + 1e-9) and (ct_tau2_D4 >= 40.0 - 1e-9) and (ck2 < 42.0)
-    assert in_G3, f"{label} NOT in G3: ct={ct:.1f} r0k={r0k:.3f} r3ck2={r3ck2:.1f} ct_tau2/D4={ct_tau2_D4:.1f} ck2={ck2:.1f}"
+    _check((in_G3), (f"{label} NOT in G3: ct={ct:.1f} r0k={r0k:.3f} r3ck2={r3ck2:.1f} ct_tau2/D4={ct_tau2_D4:.1f} ck2={ck2:.1f}"))
 
     # 1. Verify G3.1 geometry: al_1 <= 0.07169, 0 < Del0 <= C_Del0 * r0*c*kap^2, (1-w)-free W_1/W_2/W_3!
     sj = sin(psi_j) / sin(al_1)
     r3_r1 = sin(th_c) / sin(al_1)
-    assert al_1 <= 0.07169
+    _check(al_1 <= 0.07169)
     Del0_ex = c * (r0 * sj / (1.0 - sj) - p0) - D
-    assert 0.0 < Del0_ex <= C_DEL0_CERT * (r0 * ck2) + 1e-12, f"{label}: Del0={Del0_ex} vs bound {C_DEL0_CERT*r0*ck2}"
+    _check((0.0 < Del0_ex <= C_DEL0_CERT * (r0 * ck2) + 1e-12), (f"{label}: Del0={Del0_ex} vs bound {C_DEL0_CERT*r0*ck2}"))
     # Check (1-w)-free W_1, W_2 at u = 0.37:
     u_t = 0.37; w = sj * np.exp(2j * u_t * th_c)
     A = 2j * pi * c * ((r0 + p0) * w - p0); B = 4.0 * pi * c * r0 * th_c
     dz = A / (1.0 - w); d2z = -B * w / ((1.0 - w) ** 2)
     W1_dir = -d2z / (dz ** 2); W1_fr = B * w / (A ** 2)
-    assert abs(W1_dir - W1_fr) / abs(W1_fr) < 1e-12
+    _check(abs(W1_dir - W1_fr) / abs(W1_fr) < 1e-12)
 
     # 2. Pick explicit radius u_0 according to our Piece G3 proof!
     if abs(D) == 1 and tau <= 1.05:
@@ -54,7 +60,7 @@ def check_corner(label, c, j, r0, target_kap):
     lam = (r3_r1 / abs(1.0 - sj * np.exp(1j * eta0))) ** (-n)
     # Wait: a_k = (r3_r1 / (1 - sj e^{i eta_k}))^n, so |a(u0)| = (r3_r1 / |1 - sj e^{i eta0}|)^n, and lam = 1 / |a(u0)|!
     lam = (abs(1.0 - sj * np.exp(1j * eta0)) / r3_r1) ** n
-    assert 0.0 < lam <= 3.0
+    _check(0.0 < lam <= 3.0)
 
     # 3. Evaluate EXACT finite-n discrete F_pure(lam * e^{i psi}) across 512 angles (truncated to |k| <= M_k where tail < 1e-14)!
     M_k = min(n // 2, int(c + sqrt(42.0 * c / max(kap, 1e-9))) + 20)
@@ -78,7 +84,7 @@ def check_corner(label, c, j, r0, target_kap):
     sh = float(np.max(lg.real))
     F = np.exp(lg - sh)
     rat = float(np.mean(F).real) / float(np.mean(np.abs(F)))
-    assert rat > 0.50, f"{label} low rat={rat}"
+    _check((rat > 0.50), (f"{label} low rat={rat}"))
     print(f"  [PASS] {label:16s} n={n:7d} c={c:4d} j={j:4d} r0={r0} D={D:+d} | ct={ct:5.1f} tau={tau:5.2f} r0k={r0k:.3f} ck2={ck2:5.2f} | Del0={Del0_ex:.5f} | rat={rat:+.5f}")
 
 print("========================================================================================")
