@@ -76,9 +76,9 @@
 \title{\Large A universal sign law and slice real-rootedness for even-order multivalued group polynomials}
 \renewcommand{\Authfont}{\normalfont\fontsize{10.95}{13.6}\selectfont}
 \renewcommand{\Affilfont}{\small\normalfont}
-\author{Atharvsinh Jadav\thanks{\code{jadavatharv2010@gmail.com}}}
+\author{Atharvsinh Jadav\thanks{Email: \code{at41rv@gmail.com} \textperiodcentered{} ORCID: \href{https://orcid.org/0009-0006-3671-6846}{0009-0006-3671-6846} \textperiodcentered{} GitHub: \href{https://github.com/Atharvsinh-codez}{\code{@Atharvsinh-codez}}}}
 \affil{Independent Researcher, \url{https://athrix.me/}}
-\date{\normalsize November 27, 2026}
+\date{\normalsize December 2, 2026\\{\footnotesize Version~2 (Version~1: November 27, 2026, \href{https://doi.org/10.5281/zenodo.24601452}{doi:10.5281/zenodo.24601452})}}
 
 \begin{document}
 \flushbottom
@@ -183,6 +183,10 @@ Let $n = 2m \ge 2$ be any even integer.
 \begin{corollary}[Complete resolution of Bardakov-Kozlovskaya Conjecture~3.3]\label{cor:bk33}
 For every even integer $n = 2m \ge 2$ and every $(a, b, c) \in \Z_{\ge 0}^3$ with $a + 2b + 3c = 2m$, we have $c_{a,b,c}^{(2m)} \ne 0$. Together with Part~(1) (prime-power divisibility, a short corollary of the Wendt determinant formula of Buchstaber and Kornev~\cite{BKor2025}, as recorded in~\cite{SolvedConj174}), this completely resolves Conjecture~3.3 of~\cite{BK2023}.
 \end{corollary}
+
+\begin{remark}[Note added in proof: independent geometric proof and root simplicity]\label{rem:kornev}
+Subsequent to Version~1 of this preprint (November 27, 2026; \href{https://doi.org/10.5281/zenodo.24601452}{doi:10.5281/zenodo.24601452}), M.~Kornev independently announced~\cite{Kornev2026} (December 1, 2026, citing our Version~1 as \textup{[Jad26]}), relating the $n$-valued group polynomials $p_n$ to honeycomb dimer models and Harnack curves on a two-dimensional torus. Via Gaussian deformations of Harnack polynomials (Theorem~4.2.1 and Corollary~6.5.1 of~\cite{Kornev2026}), Kornev establishes the support, spin-structure sign laws, log-concavity, and real-rootedness (counted with multiplicity) of every coefficient row $Q_{n,k}(u)$ for all orders $n \ge 1$ (both even and odd, including $k = 1$). The two approaches are genuinely complementary: taking the $t \to \infty$ Gaussian degeneration $G_t(u, v) = \sum_j e^{-t(j-k)^2} Q_{n,j}(u) v^j \to v^k Q_{n,k}(u)$ rules out nonreal zeros across all $n \ge 1$ and all rows, but permits real zeros to coalesce in the limit (as occurs on the boundary row $Q_{2m,0}(u) = (1 - 4u)^m$) and therefore does not assert simplicity of roots for $k \ge 1$. By contrast, our analytic Cauchy circle-integral proof establishes \emph{strict simplicity} of all roots together with explicit trigonometric separation intervals $(u_j, u_{j+1})$ for every interior even-order slice $2 \le c \le \lfloor (2m-3)/3 \rfloor$ ($n \ge 132$). Exact symbolic computation of $\gcd(Q_{n,k}, Q'_{n,k})$ across all $3 \le n \le 24$ (both even and odd) and all $k \ge 1$ confirms zero multiple roots across all $63$ slices of degree at least $2$, suggesting that $Q_{n,k}$ has strictly simple real roots for every $n \ge 1$ and every $k \ge 1$.
+\end{remark}
 
 A natural first attempt at proving slice real-rootedness is to try an inductive cross-degree interlacing argument relating $Q_c^{(n-2)}(1, u)$ to $Q_c^{(n)}(1, u)$. Exact computation quickly rules that route out: cross-degree interlacing already fails at $(n, c) = (16, 4)$, $(26, 7)$, and $(13, 3)$ (verified in \code{verify/audit\_bk\_40.py} of~\cite{JadavRepo2026}). Instead of inducting on $n$, we isolate every root of $Q_c^{(2m)}(1, u)$ directly at fixed $(n, c)$ by constructing an explicit family of trigonometric sample points $u_j$ whose signed evaluations $(-1)^j Q_c^{(2m)}(1, u_j)$ admit an exact one-dimensional Cauchy circle integral with a nonnegative boundary kernel.
 
@@ -1175,7 +1179,7 @@ This completes the proof of Theorem~\ref{thm:main}. Corollary~\ref{cor:bk33} fol
 \addcontentsline{toc}{section}{Acknowledgements}
 % ============================================================================
 
-Several algebraic explorations, analytic inequality derivations, $50$-digit interval-arithmetic certification scripts, and line-by-line adversarial audits in this work were carried out in iterative collaboration with a multi-agent research swarm powered by Gemini~4 Neon Extra High. Across $182$ Python scripts ($32{,}715$ lines of verification, certification, and test code), an independent adversarial verifier agent uncovered and forced rigorous repairs for $17$ genuine soundness defects and one partition seam prior to sign-off. The author takes full responsibility for all mathematical statements, proofs, and the public reproducibility archive~\cite{JadavRepo2026}. We also thank the open-conjecture curation communities at MathDB~\cite{MathDB358383} and \code{solved-conjectures}~\cite{SolvedConj174}, whose problem listings brought Bardakov-Kozlovskaya Conjecture~3.3(2) to our attention.
+Several algebraic explorations, analytic inequality derivations, $50$-digit interval-arithmetic certification scripts, and line-by-line adversarial audits in this work were carried out in iterative collaboration with a multi-agent research swarm powered by Gemini~4 Neon Extra High. Across $182$ Python scripts ($32{,}715$ lines of verification, certification, and test code), an independent adversarial verifier agent uncovered and forced rigorous repairs for $17$ genuine soundness defects and one partition seam prior to sign-off. The author takes full responsibility for all mathematical statements, proofs, and the public reproducibility archive~\cite{JadavRepo2026}. We thank the open-conjecture curation communities at MathDB~\cite{MathDB358383} and \code{solved-conjectures}~\cite{SolvedConj174}, whose problem listings brought Bardakov-Kozlovskaya Conjecture~3.3(2) to our attention and provided detailed technical feedback incorporated in Version~2 (including \code{python3 -O} exit-status hardening and self-contained Regime~2 derivations). We also warmly thank Valeriy Bardakov and Mikhail Kornev for their correspondence on Version~1, and Mikhail Kornev in particular for sharing~\cite{Kornev2026} and highlighting the interplay between Harnack-curve real-rootedness and analytic root simplicity.
 
 \appendix
 
@@ -1246,6 +1250,27 @@ In the subdivided valley bins of \code{analyst/certify\_G3\_D\_full\_iv.py} touc
 \end{equation}
 which requires no hardcoded caps and remains valid uniformly down to $x_a = 0$.
 
+\subsection{Self-contained Regime~2 monotonicity, Euler-Maclaurin, Poisson, and IBP derivations}
+For readers auditing Regime~2 directly from the manuscript, we summarize the key analytic reductions connecting the infinite parameter space to the finite $50$-digit \code{mpmath.iv} box enclosures (full line-by-line derivations with script line references are also provided in \code{REGIME2\_DERIVATIONS.md} of~\cite{JadavRepo2026}):
+\begin{enumerate}[leftmargin=1.5em]
+    \item \emph{Stretched-exponential decay and oscillation monotonicity (Sub-regimes~2A and~2C):} Inside $c\kappa^2 < 42$, $j \ge c + 1$ implies $2j^2 - c(j+c) = (2j+c)(j-c) > 0$, whence $\frac{j^2(j+c)^2}{c} > \frac{1}{2}(j+c)^3$ and $\frac{\alpha_1}{2} \le K_{jc} n^{-1/3}$, giving $R_z/R_y \le \exp(-c_{\mathrm{se}} n^{1/3})$ ($c_{\mathrm{se}} \ge 3.16794$). On $|w| = 1$, using $\coth(x/2) \le 1 + 2/x$ and monotonicity of $x\log(1 + 2/x)$ bounds the oscillation exponent by $C_{\mathrm{osc,tot}} \le 21.175 < 37.561 \le C_{\mathrm{exp,pert}}$, so the Sub-regime~2A margin attains its minimum at $\kappa = 2.5$. In Sub-regime~2C-Upgrade ($cq\kappa \le 0.90$), shifting the $k \ne 0$ Poisson modes to $|\im z| = y_{\mathrm{sh}} = 0.80$ stays strictly inside a pole-free strip ($|W e^{-a_u z^2}| < 0.1 < 1$ whenever $\im(a_u z^2) = \pm\pi(2r+1)$), certifying $W_0 < 0.836$ ($q=1$) and $W_0 < 0.832$ ($q \ge 2$), hence $H_q \ge 0.54466\,g$.
+
+    \item \emph{Piece~G2 second-order Euler-Maclaurin remainder and $\pi$-line meromorphic Poisson proof:} For $\beta(z) = b'(z)/b(z)$, $|\beta'(x + iy)| \le |\beta'(0)| \le C_{u''}\frac{2\kappa}{c}$ uniformly on $\R \times [0, \infty)$. With $g \in \{\sigma, \sigma'\}$, the periodic Bernoulli kernel $|P_2| \le \frac{1}{12}$ yields
+    \[
+    \Bigl|\frac{1}{q}\sum_{|x_k| \le L} g(u(x_k)) - \frac{1}{q}\int_{-L}^{L} g(u(x))\,\dd x\Bigr|
+    \le \frac{C_{u''}}{6}\kappa\Bigl(\int_{\R}|g''|\,\dd u + \sqrt{\frac{2}{c_{\mathrm{out,lo}} T}}\,J_{\sqrt{}}(g; l_\Lambda) + \int_0^{2L/c}|g'(u(\tfrac{c}{2}t))|\,\dd t\Bigr).
+    \]
+    For $\mathcal{R}_{\mathrm{non-}q}$, one integration by parts in $z$ removes all logarithmic branch cuts. Writing $\log b(x+iy) = U(x,y) + i V(x,y)$ with $U_x < 0$ on $(0, n/2)\times[0, \infty)$, the implicit level curve $U(x_*(y), y) \equiv -\log\tilde{\lambda}$ obeys the exact Cauchy-Riemann monotonicity law
+    \[
+    \frac{\dd}{\dd y}\, V(x_*(y), y) = V_x x_*'(y) + V_y = \frac{U_x^2 + U_y^2}{U_x} < 0 \qquad (\forall y \ge 0),
+    \]
+    certifying exact pole count $1$ below $H_\pi$ on Case~1 rays and exact pole count $0$ below $H_{3\theta_t/4}$ on Case~2 rays, yielding $|\mathcal{R}_{\mathrm{non-}q}| \le 0.115416$ ($|\psi| \le 1.25$) and $\le 0.333745$ ($|\psi| \le 2\pi/3$) and the uniform Box~G2 lower bound $I_{\mathrm{full}}(\tilde{\lambda})/L^1(\tilde{\lambda}) \ge +0.00176348$ for all $q \ge 2$.
+
+    \item \emph{Piece~G1 Hubbard-Stratonovich bound and $D_r^2$-cancellation:} Pairing $\pm u$ yields $2\pi^2\nu^2 D(t\pi\nu, \nu) = \mathbb{E}_{Z\sim\mathcal{N}(0,1)}[Z^2 F(t, \sqrt{t/(\pi\nu)}\,Z)]$ with $|F(t, u)| \le 12 + 2 = 14$ globally on $(0, \infty) \times \R$. For every $r \ge 1$ with $D_r > 0$, substituting $t_r = \frac{r c\kappa}{2\pi D_r}$ cancels $D_r^2$ identically: $\frac{1}{4\pi^2}\frac{c}{r D_r^2} H_D(t_r) = \frac{t_r^2 H_D(t_r)}{c\kappa^2 r^3} \le \frac{U_{2H}}{c\kappa^2 r^3}$, bounding all high continued-fraction levels simultaneously by the convergent Fibonacci sum $\sum_{m \ge 1} F_{m+1}^{-3}$.
+
+    \item \emph{Piece~G3 algebraic IBP identities and box passage:} Define piecewise on $[-L_n, L_n] \setminus \{\pm u_0\}$ the functions $L_1 := \log(1 + z^{-1})$ ($|u| < u_0$) and $\log(1 + z)$ ($|u| > u_0$); $M_E := \Li_2(-z^{-1})$ ($|u| < u_0$) and $-\Li_2(-z)$ ($|u| > u_0$); and $N_E := \Li_3(-z^{-1})$ ($|u| < u_0$) and $\Li_3(-z)$ ($|u| > u_0$). On all three subintervals they obey $\partial_u M_E = \zeta' L_1$, $\partial_u N_E = \zeta' M_E$, $\partial_\theta M_E = i L_1$, and $\partial_\theta N_E = i M_E$, with exact Jonqui\`ere unit-circle jumps $\Delta_{\pm u_0} L_1 = \pm i\alpha_\pm$, $\Delta_{\pm u_0} M_E = \pm(\frac{\pi^2}{6} - \frac{\alpha_\pm^2}{2})$, and $\Delta_{\pm u_0} N_E = \pm\frac{i}{6}\alpha_\pm(\alpha_\pm^2 - \pi^2)$. Repeated piecewise integration by parts then proves all four finite-$n$ and parabola IBP identities of Section~\ref{sec:G3} algebraically, while $\frac{\dd}{\dd u_0} g_{1,\mathrm{fin}}(u_0) = (-\re\Psi_{\mathrm{fin}}''(0; u_0))(-\re\zeta'(u_0))$ follows directly from holomorphicity of $\Psi_{\mathrm{fin}}$ in $s = \log\Lambda + i\theta$. On every G3-D box $(\tau \in [\tau_a, \tau_b], \tilde{c} \in [\tilde{c}_{\mathrm{lo}}, \tilde{c}_{\mathrm{hi}}])$ with $|D| = 1$, $r_{0,\min} := \lceil \tau_a/(0.45\,\tilde{c}_{\mathrm{hi}})\rceil$ yields the exact uniform perturbation cap $r_0 c\kappa^2 \le \min\bigl(42,\; 0.45\,\tau_b,\; \tau_b^2/(\tilde{c}_{\mathrm{lo}} r_{0,\min}^2),\; 0.2025\,\tilde{c}_{\mathrm{hi}}\bigr)$.
+\end{enumerate}
+
 % ============================================================================
 \section{Adversarial audit ledger and reproducibility}
 \label{app:repro}
@@ -1262,40 +1287,51 @@ Across four major adversarial audit rounds, $17$ genuine soundness defects and o
 \end{itemize}
 
 \subsection{Locked SHA-256 checksums and reproduction commands}
-Table~\ref{tab:sha256} records the exact SHA-256 checksums (LF line endings, preserved across platforms via \code{.gitattributes}) and independent verification runtimes of the four flagship Regime~2 master certifiers, each exiting cleanly with status \code{0}.
+All $14$ verification and certification scripts in the release package replace Python \code{assert} statements and \code{AssertionError} control flow with explicit nonzero-exit validation guards that remain active under \code{python3 -O}. Table~\ref{tab:sha256} records the exact SHA-256 checksums (LF line endings, preserved across platforms via \code{.gitattributes}) and independent execution runtimes of the master certifiers, each exiting cleanly with status \code{0} under \code{python3 -O}.
 
 \begin{table}[htbp]
 \centering
-\caption{Locked SHA-256 Checksums and Independent Execution Runtimes of Master Certifiers.}
+\caption{Locked SHA-256 Checksums (LF) and Execution Runtimes of Master Certifiers (Hardened for \code{python3 -O}).}
 \label{tab:sha256}
 \footnotesize
-\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.35cm} >{\raggedright\arraybackslash}X r @{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.65cm} >{\raggedright\arraybackslash}X r @{}}
 \toprule
 \textbf{Certification Script} & \textbf{SHA-256 Checksum (LF)} & \textbf{Runtime} \\
 \midrule
-\code{algebra/certify\_G2\_D0.py} & \texttt{\scriptsize\seqsplit{37D3DBB087B0BDED46E718545F32D2873DD5503AAD1AEF0BC2D9D01FC1EB7BF3}} & $200.6\text{ s}$ \\
+\code{verify/engine.py} ($n = 2..60$) & \texttt{\scriptsize\seqsplit{833B8F47433F3636E1767812CA6039A4BDB9B145AF75268430764EB553AA0870}} & $1.6\text{ s}$ \\
 \addlinespace[2pt]
-\code{algebra/certify\_G1\_minor.py} & \texttt{\scriptsize\seqsplit{640293B7D51E0B2B03196A51A08C8DAD610072A4AD535ABF099C12B0CB198CA9}} & $755.4\text{ s}$ \\
+\code{verify/stress\_to\_84.py} ($n = 62..84$) & \texttt{\scriptsize\seqsplit{81CB7E35DA7E6EA2B1E6B9A517A330C84D5B56D16DF45FE298BD9D70FA1AD219}} & $25.4\text{ s}$ \\
 \addlinespace[2pt]
-\code{analyst/certify\_G3\_ABC\_full\_iv.py} & \texttt{\scriptsize\seqsplit{5ACBB35A3E2540488F8737998CB5119709804DC4EFCA91095AE5F486CDC00438}} & $29.8\text{ s}$ \\
+\code{verify/fast\_certify\_140.py} ($n = 86..130$) & \texttt{\scriptsize\seqsplit{BFA42A2A9D6D5C69E226754F7EF68C0C698450B0BE3D1992152DB6D8D3339A32}} & $270.0\text{ s}$ \\
+\addlinespace[2pt]
+\code{algebra/verify\_regime1\_complete.py} & \texttt{\scriptsize\seqsplit{B4BDE16E720BE5FC1FCF4F953FC43951E3A1F2181A99034AA62D4534AEB443F5}} & $8.5\text{ s}$ \\
+\addlinespace[2pt]
+\code{algebra/certify\_G2\_D0.py} & \texttt{\scriptsize\seqsplit{37D3DBB087B0BDED46E718545F32D2873DD5503AAD1AEF0BC2D9D01FC1EB7BF3}} & $130.0\text{ s}$ \\
+\addlinespace[2pt]
+\code{algebra/certify\_G1\_minor.py} & \texttt{\scriptsize\seqsplit{640293B7D51E0B2B03196A51A08C8DAD610072A4AD535ABF099C12B0CB198CA9}} & $386.6\text{ s}$ \\
+\addlinespace[2pt]
+\code{analyst/certify\_G3\_ABC\_full\_iv.py} & \texttt{\scriptsize\seqsplit{5ACBB35A3E2540488F8737998CB5119709804DC4EFCA91095AE5F486CDC00438}} & $18.8\text{ s}$ \\
 \addlinespace[2pt]
 \code{analyst/certify\_G3\_D\_full\_iv.py} & \texttt{\scriptsize\seqsplit{BCD90F1E106C2F7510169CA16F1F774F53A520199BA5D16EE3F3CC29953BCA1C}} & $3054.6\text{ s}$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-From the root of~\cite{JadavRepo2026} (Python~3.10+ with \code{mpmath}, \code{sympy}, \code{numpy}, and \code{scipy}), every component reproduces independently:
+From the root of~\cite{JadavRepo2026} (Python~3.10+ with \code{mpmath}, \code{sympy}, \code{numpy}, and \code{scipy}), every component reproduces independently under \code{python3 -O}:
 \begin{quote}\small\ttfamily
-python bardakov-kozlovskaya/verify/engine.py\\
-python bardakov-kozlovskaya/verify/stress\_to\_84.py\\
-python bardakov-kozlovskaya/verify/fast\_certify\_140.py\\
-python bardakov-kozlovskaya/algebra/verify\_regime1\_complete.py\\
-python bardakov-kozlovskaya/analyst/certify\_R2\_1\_and\_2A\_iv.py\\
-python bardakov-kozlovskaya/analyst/certify\_R2\_3\_iv.py\\
-python bardakov-kozlovskaya/algebra/certify\_G2\_D0.py\\
-python bardakov-kozlovskaya/algebra/certify\_G1\_minor.py\\
-python bardakov-kozlovskaya/analyst/certify\_G3\_ABC\_full\_iv.py\\
-python bardakov-kozlovskaya/analyst/certify\_G3\_D\_full\_iv.py --part all --workers 3
+python3 -O bardakov-kozlovskaya/algebra/probe\_depressed\_cubic.py\\
+python3 -O bardakov-kozlovskaya/algebra/verify\_c1\_and\_probe\_c2.py\\
+python3 -O bardakov-kozlovskaya/algebra/verify\_exact\_identities\_mp.py\\
+python3 -O bardakov-kozlovskaya/algebra/verify\_regime1\_complete.py\\
+python3 -O bardakov-kozlovskaya/analyst/certify\_R2\_1\_and\_2A\_iv.py\\
+python3 -O bardakov-kozlovskaya/analyst/certify\_R2\_3\_iv.py\\
+python3 -O bardakov-kozlovskaya/verify/engine.py\\
+python3 -O bardakov-kozlovskaya/verify/stress\_to\_84.py\\
+python3 -O bardakov-kozlovskaya/verify/fast\_certify\_140.py\\
+python3 -O bardakov-kozlovskaya/algebra/certify\_G2\_D0.py\\
+python3 -O bardakov-kozlovskaya/algebra/certify\_G1\_minor.py\\
+python3 -O bardakov-kozlovskaya/analyst/certify\_G3\_ABC\_full\_iv.py\\
+python3 -O bardakov-kozlovskaya/analyst/certify\_G3\_D\_full\_iv.py --part all --workers 3
 \end{quote}
 
 % ============================================================================
@@ -1305,7 +1341,10 @@ python bardakov-kozlovskaya/analyst/certify\_G3\_D\_full\_iv.py --part all --wor
 V.G.~Bardakov and T.A.~Kozlovskaya, \emph{Multivalued groups and Newton polyhedron}, \emph{Sib.\ Elektron.\ Mat.\ Izv.} \textbf{20}:2 (2023) 1590-1596 [\href{https://arxiv.org/abs/2305.07261}{arXiv:2305.07261}], DOI:\,\href{https://doi.org/10.33048/semi.2023.20.097}{10.33048/semi.2023.20.097}.
 
 \bibitem{BKor2025}
-V.M.~Buchstaber and M.~Kornev, \emph{$n$-Valued groups, Kronecker sums, and Wendt's matrices}, \href{https://arxiv.org/abs/2505.04296}{arXiv:2505.04296} (2025); journal version: \emph{Algebraic $n$-valued groups, cubics and Wendt matrices}, \emph{Sb.\ Math.} \textbf{217}:8 (2026).
+V.M.~Buchstaber and M.~Kornev, \emph{$n$-Valued groups, Kronecker sums, and Wendt's matrices}, \href{https://arxiv.org/abs/2505.04296}{arXiv:2505.04296} (2025); journal version: \emph{Algebraic $n$-valued groups, cubics and Wendt matrices}, \emph{Sb.\ Math.} \textbf{217}:8 (2026), DOI:\,\href{https://doi.org/10.4213/sm10344e}{10.4213/sm10344e}.
+
+\bibitem{Kornev2026}
+M.~Kornev, \emph{Dimers and $n$-Valued Groups}, \href{https://arxiv.org/abs/2612.02364}{arXiv:2612.02364} (December 1, 2026).
 
 \bibitem{BN1971}
 V.M.~Buchstaber and S.P.~Novikov, \emph{Formal groups, power systems and Adams operators}, \emph{Mat.\ Sb.\ (N.S.)} \textbf{84(126)}:1 (1971) 81-118.
@@ -1332,7 +1371,7 @@ W.~Tucker, \emph{Validated Numerics: A Short Introduction to Rigorous Computatio
 F.~Johansson et al., \emph{\code{mpmath}: a Python library for arbitrary-precision floating-point arithmetic}, \url{https://mpmath.org/}.
 
 \bibitem{JadavRepo2026}
-A.~Jadav, \emph{Open Conjectures Research and Exact Verification Archive}, GitHub repository, \url{https://github.com/Atharvsinh-codez/conjectures} (2026), MIT License.
+A.~Jadav (ORCID:\,\href{https://orcid.org/0009-0006-3671-6846}{0009-0006-3671-6846}), \emph{Open Conjectures Research and Exact Verification Archive}, GitHub repository, \url{https://github.com/Atharvsinh-codez/conjectures} (2026), MIT License.
 
 \bibitem{MathDB358383}
 MathDB, \emph{Conjecture on coefficients of multivalued group polynomials (Problem \#358383)}, \url{https://mathdb.com/p/358383/conjecture-on-coefficients-of-multivalued-group-polynomials}.

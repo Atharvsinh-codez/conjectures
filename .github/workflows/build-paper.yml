@@ -1,0 +1,40 @@
+name: Build Bardakov-Kozlovskaya Paper PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bardakov-kozlovskaya/paper/main.tex'
+      - '.github/workflows/build-paper.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile main.tex with pdflatex
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: bardakov-kozlovskaya/paper
+          latexmk_use_lualatex: false
+          args: -pdf -interaction=nonstopmode -halt-on-error -file-line-error
+      - name: Check for undefined references or citations
+        run: |
+          cd bardakov-kozlovskaya/paper
+          if grep -E "LaTeX Warning: (Reference|Citation).*undefined" main.log; then
+            echo "ERROR: Undefined reference or citation found!"
+            exit 1
+          fi
+          cp main.pdf Bardakov_Kozlovskaya_Research_Paper_v2.pdf
+          ls -lh Bardakov_Kozlovskaya_Research_Paper_v2.pdf
+      - name: Upload compiled PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: bardakov-kozlovskaya-paper-v2
+          path: bardakov-kozlovskaya/paper/Bardakov_Kozlovskaya_Research_Paper_v2.pdf
+          if-no-files-found: error
